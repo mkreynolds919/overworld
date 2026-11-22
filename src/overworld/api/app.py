@@ -1,9 +1,18 @@
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 
-from overworld.api.catalog import Catalog
-from overworld.api.schemas import GameDetail, GameSummary, Health
+from overworld.api.catalog import DEFAULT_WEIGHTS, EDGE_TYPES, Catalog
+from overworld.api.schemas import (
+    GameDetail,
+    GameSummary,
+    Health,
+    NeighborPage,
+    Recommendation,
+)
+
+EdgeType = Literal["series", "developer", "content"]
 
 
 def create_app(catalog: Catalog | None = None) -> FastAPI:
@@ -32,7 +41,7 @@ def create_app(catalog: Catalog | None = None) -> FastAPI:
     def search(
         q: str = Query(min_length=1, max_length=100),
         limit: int = Query(10, ge=1, le=50),
-        cat: Catalog = Depends(get_catalog)
+        cat: Catalog = Depends(get_catalog),
     ):
         return [cat.summary(g) for g in cat.search(q, limit)]
 
@@ -41,6 +50,30 @@ def create_app(catalog: Catalog | None = None) -> FastAPI:
         require_game(game_id, cat)
         return cat.detail(game_id)
 
+    @app.get("/games/{game_id}/neighbors", response_model=NeighborPage)
+    def neighbors(
+        game_id: int,
+        types: list[EdgeType] = Query(default=list(EDGE_TYPES)),
+        limit: int = Query(25, ge=1, le=100),
+        offset: int = Query(0, ge=0),
+        cat: Catalog = Depends(get_catalog),
+    ):
+        require_game(game_id, cat)
+        return cat.neighbors(game_id, list(types), limit, offset)
+
+    @app.get("/games/{game_id}/recommendations", response_model=list[Recommendation])
+    def recommendations(
+        game_id: int,
+        k: int = Query(10, ge=1, le=25),
+        series: float = Query(DEFAULT_WEIGHTS[0], ge=0, le=5),
+        developer: float = Query(DEFAULT_WEIGHTS[1], ge=0, le=5),
+        content: float = Query(DEFAULT_WEIGHTS[2], ge=0, le=5),
+        cat: Catalog = Depends(get_catalog),
+    ):
+        require_game(game_id, cat)
+        return cat.recommendations(game_id, k, (series, developer, content))
+
     return app
+
 
 app = create_app()

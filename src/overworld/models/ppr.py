@@ -73,7 +73,7 @@ class PersonalizedPageRank:
             r = nxt
         return r
 
-    def recommend(self, seed: int, k: int = 10) -> list[int]:
+    def recommend_scored(self, seed: int, k: int = 10) -> list[tuple[int, float]]:
         r = self.scores(seed)
         s = self._pos[seed]
         r[s] = 0.0
@@ -97,12 +97,24 @@ class PersonalizedPageRank:
             seen.add(self._family[i])
             for key in keys:
                 used[key] = used.get(key, 0) + 1
-            out.append(self._ids[i])
+            out.append((int(self._ids[i]), float(r[i])))
         return out
 
+    def recommend(self, seed: int, k: int = 10) -> list[int]:
+        return [g for g, _ in self.recommend_scored(seed, k)]
 
-def product_recommender(games: pd.DataFrame, edges: pd.DataFrame) -> PersonalizedPageRank:
+
+def product_recommender(
+    games: pd.DataFrame,
+    edges: pd.DataFrame,
+    type_weights: dict[str, float] | None = None,
+) -> PersonalizedPageRank:
     """The settings the app uses: only games not already connected, at most 3 per series."""
     return PersonalizedPageRank(
-        games, edges, exclude_neighbors=True, rec_series_cap=REC_SERIES_CAP, name="ppr (product)"
+        games,
+        edges,
+        type_weights=type_weights,
+        exclude_neighbors=True,
+        rec_series_cap=REC_SERIES_CAP,
+        name="ppr (product)",
     )

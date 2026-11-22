@@ -10,33 +10,57 @@ from overworld.api.catalog import Catalog
 def client():
     games = pd.DataFrame(
         {
-            "name": ["Bloodborne", "Dark Souls", "Dark Souls Remastered", "Forza"],
-            "display_name": ["Bloodborne (2015)", "Dark Souls (2011)",
-                             "Dark Souls Remastered (2018)", "Forza"],
-            "year": [2015, 2011, 2018, None],
-            "total_rating_count": [3000, 2500, 900, 50],
-            "parent_game": [None, None, 2, None],
-            "platforms": [["PS4"], ["PS3"], ["PS4"], ["Xbox"]],
-            "genres": [["RPG"], ["RPG"], ["RPG"], ["Racing"]],
-            "themes": [["Horror"], ["Fantasy"], ["Fantasy"], []],
-            "series": [[], ["dark souls"], ["dark souls"], []],
-            "developers": [["FromSoftware"]] * 3 + [["Turn 10"]],
-            "cover_image_id": ["co1", "co2", None, "co4"],
-            "summary": ["A gothic hunt.", None, None, None],
+            "name": [
+                "Bloodborne",
+                "Dark Souls",
+                "Dark Souls Remastered",
+                "Forza",
+                "Elden Ring",
+            ],
+            "display_name": [
+                "Bloodborne (2015)",
+                "Dark Souls (2011)",
+                "Dark Souls Remastered (2018)",
+                "Forza",
+                "Elden Ring (2022)",
+            ],
+            "year": [2015, 2011, 2018, None, 2022],
+            "total_rating_count": [3000, 2500, 900, 50, 2800],
+            "parent_game": [None, None, 2, None, None],
+            "platforms": [["PS4"], ["PS3"], ["PS4"], ["Xbox"], ["PS5"]],
+            "genres": [["RPG"], ["RPG"], ["RPG"], ["Racing"], ["RPG"]],
+            "themes": [["Horror"], ["Fantasy"], ["Fantasy"], [], ["Fantasy"]],
+            "series": [[], ["dark souls"], ["dark souls"], [], []],
+            "developers": [["FromSoftware"]] * 3 + [["Turn 10"], ["FromSoftware"]],
+            "cover_image_id": ["co1", "co2", None, "co4", "co5"],
+            "summary": ["A gothic hunt.", None, None, None, None],
         },
-        index=pd.Index([1, 2, 3, 4], name="id"),
+        index=pd.Index([1, 2, 3, 4, 5], name="id"),
     )
-    edges = pd.DataFrame(columns=["src", "dst", "type", "weight"])
+    edges = pd.DataFrame(
+        [
+            (1, 2, "developer", 0.4),
+            (1, 3, "developer", 0.4),  # same family as 2: collapses onto 2
+            (1, 3, "content", 0.1),
+            (2, 3, "version", 1.0),  # inside one family: disappears
+            (1, 4, "content", 0.05),
+            (4, 5, "content", 0.3),  # Elden Ring is two hops from Bloodborne
+        ],
+        columns=["src", "dst", "type", "weight"],
+    )
     return TestClient(create_app(Catalog(games, edges)))
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok", "games": 4}
+    assert client.get("/health").json() == {"status": "ok", "games": 5}
 
 
 def test_search_returns_one_game_per_family(client):
-    names = [g["display_name"] for g in client.get("/games/search", params={"q": "dark"}).json()]
-    assert names == ["Dark Souls (2011)"]                   # the remaster is the same family
+    names = [
+        g["display_name"]
+        for g in client.get("/games/search", params={"q": "dark"}).json()
+    ]
+    assert names == ["Dark Souls (2011)"]  # the remaster is the same family
 
 
 def test_search_is_case_insensitive(client):
@@ -63,6 +87,51 @@ def test_bad_inputs_are_422(client):
     assert client.get("/games/search", params={"q": "a", "limit": 0}).status_code == 422
     assert client.get("/games/abc").status_code == 422
 
+
 def test_detail_includes_summary_or_null(client):
     assert client.get("/games/1").json()["summary"] == "A gothic hunt."
     assert client.get("/games/4").json()["summary"] is None
+
+
+def test_neighbors_collapse_families_and_sum_types(client):
+    body = client.get("/games/1/neighbors").json()
+    assert body["total"] == 2
+    first = body["neighbors"][0]
+    assert first["id"] == 2  # Dark Souls, not the Remaster
+    assert first["weight"] == pytest.approx(0.5)  # developer 0.4 + content 0.1
+    assert first["edges"] == {
+        "developer": pytest.approx(0.4),
+        "content": pytest.approx(0.1),
+    }
+
+
+def test_neighbors_of_a_version_are_its_familys(client):
+    assert [n["id"] for n in client.get("/games/3/neighbors").json()["neighbors"]] == [
+        1
+    ]
+
+
+def test_neighbors_filter_by_type_and_page(client):
+    content = client.get("/games/1/neighbors", params={"types": "content"}).json()
+    assert [n["id"] for n in content["neighbors"]] == [2, 4]
+    page = client.get("/games/1/neighbors", params={"limit": 1, "offset": 1}).json()
+    assert page["total"] == 2 and [n["id"] for n in page["neighbors"]] == [4]
+
+
+def test_recommendations_skip_direct_neighbors(client):
+    recs = client.get("/games/1/recommendations").json()
+    assert [r["id"] for r in recs] == [5]  # 2 and 4 are already linked
+    assert recs[0]["strength"] == pytest.approx(1.0)
+
+
+def test_turning_off_content_removes_the_path(client):
+    assert client.get("/games/1/recommendations", params={"content": 0}).json() == []
+
+
+def test_bad_filter_values_are_422(client):
+    assert (
+        client.get("/games/1/neighbors", params={"types": "bogus"}).status_code == 422
+    )
+    assert (
+        client.get("/games/1/recommendations", params={"series": -1}).status_code == 422
+    )

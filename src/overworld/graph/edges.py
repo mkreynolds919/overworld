@@ -112,10 +112,12 @@ def cap_final_edges(
     edges: pd.DataFrame, series: pd.Series, family: pd.Series, cap: int = SERIES_CAP
 ) -> pd.DataFrame:
     # Apply series cap both ways for content edges
-    both_ends = pd.concat([
-        edges.assign(game=edges["src"], other=edges["dst"]),
-        edges.assign(game=edges["dst"], other=edges["src"]),
-    ]).sort_values("weight", ascending=False, kind="stable")
+    both_ends = pd.concat(
+        [
+            edges.assign(game=edges["src"], other=edges["dst"]),
+            edges.assign(game=edges["dst"], other=edges["src"]),
+        ]
+    ).sort_values("weight", ascending=False, kind="stable")
 
     rejected: set[tuple[int, int]] = set()
     for game, rows in both_ends.groupby("game", sort=False):
@@ -124,7 +126,9 @@ def cap_final_edges(
         used: dict[str, int] = {}
         for src, dst, other in zip(rows["src"], rows["dst"], rows["other"]):
             others = [s for s in series[other] if s not in own_series]
-            if family[other] in seen_families or any(used.get(s, 0) >= cap for s in others):
+            if family[other] in seen_families or any(
+                used.get(s, 0) >= cap for s in others
+            ):
                 rejected.add((src, dst))
                 continue
             seen_families.add(family[other])

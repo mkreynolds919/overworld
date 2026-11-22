@@ -26,6 +26,8 @@ def top_series_share(ranked: list[int]) -> float:
 for cap in (None, 3, 2):
     ppr = PersonalizedPageRank(games, edges, exclude_neighbors=True, rec_series_cap=cap)
     lists = [ppr.recommend(s) for s in seeds]
-    print(f"cap={cap}: coverage {catalog_coverage(lists, len(games)):.3f}, "
-          f"top-series share {np.mean([top_series_share(x) for x in lists]):.2f}, "
-          f"avg length {np.mean([len(x) for x in lists]):.1f}")
+    print(
+        f"cap={cap}: coverage {catalog_coverage(lists, len(games)):.3f}, "
+        f"top-series share {np.mean([top_series_share(x) for x in lists]):.2f}, "
+        f"avg length {np.mean([len(x) for x in lists]):.1f}"
+    )

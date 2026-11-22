@@ -30,6 +30,7 @@ def load_raw_games(raw_dir: Path) -> list[dict]:
         games.extend(json.loads(page.read_text()))
     return games
 
+
 def load_summaries(path: Path) -> dict[int, str]:
     if not path.exists():
         return {}

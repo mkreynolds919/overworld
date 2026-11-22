@@ -27,3 +27,18 @@ class GameDetail(GameSummary):
 class Health(BaseModel):
     status: str
     games: int
+
+
+class Neighbor(GameSummary):
+    weight: float  # total across enabled edge types
+    edges: dict[str, float]  # per type, for line colors and hover text
+
+
+class NeighborPage(BaseModel):
+    total: int
+    offset: int
+    neighbors: list[Neighbor]
+
+
+class Recommendation(GameSummary):
+    strength: float  # 1.0 for top pick, sets how faded the line is

@@ -13,7 +13,9 @@ def fetch_summaries(client, ids: list[int], batch: int = BATCH) -> dict[int, str
     summaries = {}
     for start in range(0, len(ids), batch):
         chunk = ids[start : start + batch]
-        body = f"fields summary; where id = ({','.join(map(str, chunk))}); limit {batch};"
+        body = (
+            f"fields summary; where id = ({','.join(map(str, chunk))}); limit {batch};"
+        )
         for game in client.query("games", body):
             if game.get("summary"):
                 summaries[game["id"]] = game["summary"]
@@ -27,7 +29,6 @@ def main() -> None:
     summaries = fetch_summaries(build_client(), ids)
     OUT_PATH.write_text(json.dumps(summaries))
     print(f"{len(summaries)} of {len(ids)} games have a summary -> {OUT_PATH}")
-
 
 
 if __name__ == "__main__":
