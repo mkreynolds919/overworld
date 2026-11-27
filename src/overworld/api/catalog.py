@@ -1,9 +1,12 @@
 # Load everything the API serves, once: games, edges, and version families
 
+from collections import Counter
+
 import pandas as pd
 
 from overworld.config import DATA_DIR, MIN_RATINGS
 from overworld.graph.families import version_families
+from overworld.graph.games_table import normalize_series
 from overworld.models.ppr import PersonalizedPageRank, product_recommender
 
 COVER_URL = "https://images.igdb.com/igdb/image/upload/t_cover_big/{image_id}.jpg"
@@ -41,6 +44,19 @@ class Catalog:
         )
         self.rep_of = self.family.map(rep_by_family)
         self.family_edges = family_edges(edges, self.rep_of)
+        self._linked = set(zip(self.family_edges["src"], self.family_edges["dst"]))
+        self.series_sizes = Counter(k for keys in games["series"] for k in keys)
+        self.tag_counts = {
+            col: Counter(t for tags in games[col] for t in tags)
+            for col in ("themes", "genres")
+        }
+        self.series_names: dict[str, str] = {}
+        if "franchises" in games:
+            for franchises, collections in zip(
+                games["franchises"], games["collections"]
+            ):
+                for name in [*franchises, *collections]:
+                    self.series_names.setdefault(normalize_series(name), name)
         self._models: dict[tuple[float, ...], PersonalizedPageRank] = {}
         self.recommender(DEFAULT_WEIGHTS)
 
@@ -139,3 +155,44 @@ class Catalog:
         return [
             {**self.summary(self.rep_of[g]), "strength": s / best} for g, s in pairs
         ]
+
+    def _family_attrs(self, rep: int) -> dict[str, set[str]]:
+        # Series, developers, and tags across every version in rep's family
+        members = self.games.loc[self.family.index[self.family == self.family[rep]]]
+        return {
+            col: {str(x) for values in members[col] for x in values}
+            for col in ("series", "developers", "themes", "genres")
+        }
+
+    def explain(self, a: int, b: int, weights: tuple[float, ...]) -> dict:
+        ra, rb = int(self.rep_of[a]), int(self.rep_of[b])
+        A, B = self._family_attrs(ra), self._family_attrs(rb)
+        shares = []
+
+        series = sorted(A["series"] & B["series"], key=lambda k: self.series_sizes[k])
+        if series:
+            shares.append(
+                {
+                    "type": "series",
+                    "items": [self.series_names.get(k, k) for k in series],
+                }
+            )
+        developers = sorted(A["developers"] & B["developers"])
+        if developers:
+            shares.append({"type": "developer", "items": developers})
+        tags = [
+            *sorted(
+                A["themes"] & B["themes"], key=lambda t: self.tag_counts["themes"][t]
+            ),
+            *sorted(
+                A["genres"] & B["genres"], key=lambda t: self.tag_counts["genres"][t]
+            ),
+        ]
+        if tags:
+            shares.append({"type": "content", "items": tags})
+
+        bridge = None
+        if (min(ra, rb), max(ra, rb)) not in self._linked:
+            m = self.recommender(weights).best_bridge(ra, rb)
+            bridge = self.summary(int(self.rep_of[m])) if m is not None else None
+        return {"shares": shares, "connected_through": bridge}

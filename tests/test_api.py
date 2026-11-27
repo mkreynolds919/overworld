@@ -135,3 +135,26 @@ def test_bad_filter_values_are_422(client):
     assert (
         client.get("/games/1/recommendations", params={"series": -1}).status_code == 422
     )
+
+
+def test_explain_direct_edge_lists_shares_without_bridge(client):
+    body = client.get("/games/1/explain/2").json()
+    assert body["shares"] == [
+        {"type": "developer", "items": ["FromSoftware"]},
+        {"type": "content", "items": ["RPG"]},
+    ]
+    assert body["connected_through"] is None  # 1 and 2 are directly linked
+
+
+def test_explain_recommendation_names_the_bridge(client):
+    body = client.get("/games/1/explain/5").json()  # Bloodborne -> Elden Ring
+    assert body["connected_through"]["id"] == 4  # only route: through Forza
+
+
+def test_explain_respects_edge_filters(client):
+    body = client.get("/games/1/explain/5", params={"content": 0}).json()
+    assert body["connected_through"] is None  # the route was content edges
+
+
+def test_explain_unknown_game_is_404(client):
+    assert client.get("/games/1/explain/999").status_code == 404

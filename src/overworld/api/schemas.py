@@ -42,3 +42,13 @@ class NeighborPage(BaseModel):
 
 class Recommendation(GameSummary):
     strength: float  # 1.0 for top pick, sets how faded the line is
+
+
+class ShareGroup(BaseModel):
+    type: str  # series | developer | content: lets the UI color items by edge type
+    items: list[str]
+
+
+class Explanation(BaseModel):
+    shares: list[ShareGroup]
+    connected_through: GameSummary | None

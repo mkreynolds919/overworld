@@ -103,6 +103,18 @@ class PersonalizedPageRank:
     def recommend(self, seed: int, k: int = 10) -> list[int]:
         return [g for g, _ in self.recommend_scored(seed, k)]
 
+    def best_bridge(self, a: int, b: int) -> int | None:
+        i, j = self._pos[a], self._pos[b]
+        via = self._P[i].multiply(self._P[j])
+        if via.nnz == 0:
+            return None
+        middles, strengths = via.indices, via.data
+        fam = self._family
+        keep = (fam[middles] != fam[i]) & (fam[middles] != fam[j])
+        if not keep.any():
+            return None
+        return int(self._ids[middles[keep][np.argmax(strengths[keep])]])
+
 
 def product_recommender(
     games: pd.DataFrame,

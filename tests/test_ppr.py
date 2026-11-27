@@ -99,3 +99,9 @@ def test_recommend_scored_matches_recommend_and_is_sorted():
     scored = ppr.recommend_scored(1)
     assert [g for g, _ in scored] == ppr.recommend(1)
     assert [s for _, s in scored] == sorted((s for _, s in scored), reverse=True)
+
+
+def test_best_bridge_finds_the_middle_game():
+    ppr = PersonalizedPageRank(games(4), PATH)  # 1 - 2 - 3 - 4
+    assert ppr.best_bridge(1, 3) == 2
+    assert ppr.best_bridge(1, 4) is None  # no two-step route
