@@ -1,0 +1,26 @@
+FROM python:3.12-slim
+
+# copy uv program from official image instead of installing with pip
+COPY --from=ghcr.io/astral-sh/uv:0.12.21 /uv /uvx /bin/
+
+# set working dir, precompile python into bytecode for faster cold start
+WORKDIR /app
+ENV UV_COMPILE-BYTECODE=1 \
+    UV_LINK_MODE=copy
+
+# Copy just the dependencies (no dev dependencies like ruff/pytest)
+# This gets cached and reused until the two files below get changed
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+# copy code over, then install the project
+COPY README.md ./
+COPY src/ ./src/
+RUN uv sync --frozen --no-dev
+
+# copy processed data, nothing else
+COPY data/processed/ ./data/processed/
+
+ENV PATH="/app/.venv/bin:$PATH"
+EXPOSE 8000
+CMD ["uvicorn", "overworld.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

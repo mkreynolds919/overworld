@@ -1,0 +1,11 @@
+.git/
+.venv/
+.env
+data/raw/
+data/.twitch_token.json
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+tests/
+scripts/
+notebooks/
