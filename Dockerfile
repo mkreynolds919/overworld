@@ -11,12 +11,14 @@ ENV UV_COMPILE-BYTECODE=1 \
 # Copy just the dependencies (no dev dependencies like ruff/pytest)
 # This gets cached and reused until the two files below get changed
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN --mount=type=cache,target=/root/.cache/uv \ 
+    uv sync --frozen --no-dev --no-install-project
 
 # copy code over, then install the project
 COPY README.md ./
 COPY src/ ./src/
-RUN uv sync --frozen --no-dev
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev
 
 # copy processed data, nothing else
 COPY data/processed/ ./data/processed/
