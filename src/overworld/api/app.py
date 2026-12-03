@@ -2,8 +2,10 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from overworld.api.catalog import DEFAULT_WEIGHTS, EDGE_TYPES, Catalog
+from overworld.config import cors_origins as configured_origins
 from overworld.api.schemas import (
     Explanation,
     GameDetail,
@@ -16,7 +18,7 @@ from overworld.api.schemas import (
 EdgeType = Literal["series", "developer", "content"]
 
 
-def create_app(catalog: Catalog | None = None) -> FastAPI:
+def create_app(catalog: Catalog | None = None, cors_origins: list[str] | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if catalog is None:
@@ -24,6 +26,11 @@ def create_app(catalog: Catalog | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="Overworld", lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins if cors_origins is not None else configured_origins(),
+        allow_methods=["GET"],
+    )
     if catalog is not None:
         app.state.catalog = catalog
 
