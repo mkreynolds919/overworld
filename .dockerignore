@@ -9,3 +9,4 @@ data/.twitch_token.json
 tests/
 scripts/
 notebooks/
+web/
