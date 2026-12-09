@@ -10,7 +10,9 @@ export class ApiError extends Error {
   }
 }
 
-export type Params = Record<string, string | number | boolean | undefined>;
+type Scalar = string | number | boolean;
+
+export type Params = Record<string, Scalar | readonly Scalar[] | undefined>;
 
 export type GetJson = <T>(path: string, params?: Params, signal?: AbortSignal) => Promise<T>;
 
@@ -32,7 +34,12 @@ export function makeGetJson(baseUrl: string, fetchFn: typeof fetch = fetch): Get
   return async function getJson<T>(path: string, params: Params = {}, signal?: AbortSignal) {
     const url = new URL(base + path);
     for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined) url.searchParams.set(key, String(value));
+      if (value === undefined) continue;
+      if (Array.isArray(value)) {
+        for (const item of value) url.searchParams.append(key, String(item));
+      } else {
+        url.searchParams.set(key, String(value));
+      }
     }
 
     let res: Response;

@@ -64,4 +64,13 @@ describe("getJson", () => {
     expect(err).not.toBeInstanceOf(ApiError);
     expect((err as Error).name).toBe("AbortError");
   });
+
+  it("repeats the key for list params", async () => {
+    const fetchFn = respond(json(200, {}));
+    await makeGetJson(BASE, fetchFn)("/games/1/neighbors", { types: ["series", "developer"] });
+    expect(String(fetchFn.mock.calls[0][0])).toBe(
+        "http://api.test/games/1/neighbors?types=series&types=developer",
+    );
+    });
 });
+

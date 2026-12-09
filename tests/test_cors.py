@@ -24,14 +24,20 @@ def test_unknown_origin_gets_no_header(catalog):
 
 def test_preflight_allows_get_only(catalog):
     client = make_client(catalog)
-    ok = client.options("/health", headers={"Origin": DEV, "Access-Control-Request-Method": "GET"})
-    bad = client.options("/health", headers={"Origin": DEV, "Access-Control-Request-Method": "DELETE"})
+    ok = client.options(
+        "/health", headers={"Origin": DEV, "Access-Control-Request-Method": "GET"}
+    )
+    bad = client.options(
+        "/health", headers={"Origin": DEV, "Access-Control-Request-Method": "DELETE"}
+    )
     assert ok.status_code == 200
     assert bad.status_code == 400
 
 
 def test_origins_from_env(monkeypatch):
-    monkeypatch.setenv("OVERWORLD_CORS_ORIGINS", " https://a.example/ , https://b.example ")
+    monkeypatch.setenv(
+        "OVERWORLD_CORS_ORIGINS", " https://a.example/ , https://b.example "
+    )
     assert cors_origins() == ["https://a.example", "https://b.example"]
 
 

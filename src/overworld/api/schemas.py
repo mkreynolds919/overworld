@@ -31,7 +31,7 @@ class Health(BaseModel):
 
 class Neighbor(GameSummary):
     weight: float  # total across enabled edge types
-    edges: dict[str, float]  # per type, for line colors and hover text
+    edges: dict[str, float]
 
 
 class NeighborPage(BaseModel):
@@ -41,7 +41,7 @@ class NeighborPage(BaseModel):
 
 
 class Recommendation(GameSummary):
-    strength: float  # 1.0 for top pick, sets how faded the line is
+    strength: float
 
 
 class ShareGroup(BaseModel):
