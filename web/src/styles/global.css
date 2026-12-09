@@ -1,0 +1,54 @@
+:root {
+  --text: #1e293b;
+  --muted: #5b6472;
+  --line: #d7dce3;
+  --hover: #f1f3f6;
+
+  --series-a: #4f8bff;
+  --series-b: #9b6bff;
+  --developer-a: #ffb13d;
+  --developer-b: #ff6b8b;
+  --content-a: #22c7c2;
+  --content-b: #4ade80;
+
+  --focus-ring: linear-gradient(135deg, #5aa9ff, #8b5cf6 55%, #d16bff);
+  --primary: linear-gradient(90deg, #3d5afe, #7c3aed);
+  --shadow-soft: 0 2px 8px rgba(30, 41, 59, 0.1);
+  --shadow-card: 0 10px 30px rgba(30, 41, 59, 0.18);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--text);
+  background-color: #f5f6f9;
+  background-image:
+    radial-gradient(700px circle at 8% 92%, rgba(155, 107, 255, 0.1), transparent 60%),
+    radial-gradient(600px circle at 70% 6%, rgba(79, 139, 255, 0.1), transparent 60%),
+    radial-gradient(circle, #cbd2dc 1.3px, transparent 1.7px);
+  background-size: 100% 100%, 100% 100%, 20px 20px;
+  background-attachment: fixed;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
