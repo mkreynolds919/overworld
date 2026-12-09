@@ -251,3 +251,11 @@
 .theme-toggle:hover {
   background: var(--hover);
 }
+
+.theme-toggle.is-on {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--focus-ring) border-box;
+  color: var(--accent);
+}

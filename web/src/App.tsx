@@ -5,6 +5,7 @@ import { SharesCard } from "./panel/SharesCard";
 import { RandomButton } from "./search/RandomButton";
 import { SearchBox } from "./search/SearchBox";
 import { useTheme } from "./theme/useTheme";
+import { useAmbience } from "./audio/useAmbience";
 import { WebCanvas } from "./web/WebCanvas";
 import type { Point } from "./web/geometry";
 import { useForceLayout } from "./web/useForceLayout";
@@ -29,6 +30,7 @@ function Logo() {
 
 export default function App() {
   const { theme, toggle: toggleTheme } = useTheme();
+  const music = useAmbience();
   const [types, setTypes] = useState<readonly EdgeType[]>(ALL_TYPES);
   const [seed, setSeed] = useState<ReadonlyMap<number, Point> | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
@@ -127,6 +129,26 @@ export default function App() {
             );
           })}
         </div>
+        <button
+          type="button"
+          className={music.playing ? "theme-toggle is-on" : "theme-toggle"}
+          onClick={music.toggle}
+          aria-pressed={music.playing}
+          aria-label={music.playing ? "Turn music off" : "Turn music on"}
+          title={music.playing ? "Music off" : "Music on"}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+            {music.playing ? (
+              <>
+                <path d="M15.5 9a4 4 0 0 1 0 6" />
+                <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
+              </>
+            ) : (
+              <path d="M16 9.5l5 5M21 9.5l-5 5" />
+            )}
+          </svg>
+        </button>
         <button
           type="button"
           className="theme-toggle"
