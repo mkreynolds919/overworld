@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameSummary, Neighbor } from "../api/types";
-import { abbreviate, dominantType, edgeWidth, nodeKinds, seedPositions } from "./geometry";
+import { abbreviate, dominantType, edgeWidth, nodeKinds, seedPositions, wrapLabel } from "./geometry";
 import { expand, startWeb } from "./model";
 
 const game = (id: number): GameSummary => ({ id, display_name: `G${id}`, year: null, cover_url: null });
@@ -55,5 +55,30 @@ describe("abbreviate", () => {
     expect(abbreviate("The Legend of Zelda")).toBe("TLZ");
     expect(abbreviate("Final Fantasy VII")).toBe("FFVII");
     expect(abbreviate("Kingdom Hearts Birth by Sleep")).toBe("KHBBS");
+  });
+});
+
+describe("wrapLabel", () => {
+  it("keeps short names on one line", () => {
+    expect(wrapLabel("Final Fantasy X")).toEqual(["Final Fantasy X"]);
+  });
+
+  it("breaks between words", () => {
+    expect(wrapLabel("Kingdom Hearts Birth by Sleep")).toEqual(["Kingdom Hearts", "Birth by Sleep"]);
+  });
+
+  it("adds an ellipsis when the name needs more lines", () => {
+    expect(wrapLabel("The Legend of Zelda: Breath of the Wild Master Edition", 18, 2)).toEqual([
+      "The Legend of",
+      "Zelda: Breath of…",
+    ]);
+  });
+
+  it("hard-breaks a word longer than a line", () => {
+    expect(wrapLabel("Supercalifragilisticexpialidocious", 10, 3)).toEqual([
+      "Supercalif",
+      "ragilistic",
+      "expialido…",
+    ]);
   });
 });

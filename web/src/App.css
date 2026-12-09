@@ -25,9 +25,16 @@
   font-weight: 800;
 }
 
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .app-main {
   position: relative;
   flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 

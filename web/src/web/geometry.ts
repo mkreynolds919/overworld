@@ -70,6 +70,32 @@ export function abbreviate(name: string): string {
   return parts.join("").slice(0, 5) || "?";
 }
 
-export function truncate(text: string, max = 24): string {
-  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+/**
+ * Splits a name into short lines for a node label (SVG text doesn't wrap by itself).
+ * Breaks between words, hard-breaks a word longer than a line, and ends with "…" if
+ * the name needs more than maxLines.
+ */
+export function wrapLabel(text: string, maxChars = 18, maxLines = 2): string[] {
+  const lines: string[] = [];
+  let current = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+      continue;
+    }
+    if (current) lines.push(current);
+    current = word;
+    while (current.length > maxChars) {
+      lines.push(current.slice(0, maxChars));
+      current = current.slice(maxChars);
+    }
+  }
+  if (current) lines.push(current);
+
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  const last = kept[maxLines - 1];
+  kept[maxLines - 1] = `${(last.length >= maxChars ? last.slice(0, maxChars - 1) : last).trimEnd()}…`;
+  return kept;
 }

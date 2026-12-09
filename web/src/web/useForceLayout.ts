@@ -33,7 +33,7 @@ export function useForceLayout(web: WebState | null): ReadonlyMap<number, Point>
   useEffect(() => {
     const sim = forceSimulation<SimNode, SimLink>()
       .force("charge", forceManyBody<SimNode>().strength(-520).distanceMax(600))
-      .force("collide", forceCollide<SimNode>(64))
+      .force("collide", forceCollide<SimNode>(70))
       .alphaDecay(0.035)
       .stop();
     simRef.current = sim;

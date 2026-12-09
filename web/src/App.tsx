@@ -1,5 +1,7 @@
-import { useState } from "react";
-import type { EdgeType } from "./api/types";
+import { useEffect, useState } from "react";
+import type { EdgeType, GameSummary } from "./api/types";
+import { GamePanel } from "./panel/GamePanel";
+import { SharesCard } from "./panel/SharesCard";
 import { SearchBox } from "./search/SearchBox";
 import { WebCanvas } from "./web/WebCanvas";
 import { useForceLayout } from "./web/useForceLayout";
@@ -30,6 +32,26 @@ export default function App() {
   const { web, pending, error, start, open } = useWeb(ALL_TYPES);
   const positions = useForceLayout(web);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
+  const [preview, setPreview] = useState<GameSummary | null>(null);
+
+  // Escape closes the Shares card from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedEdge(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const startWeb = (game: GameSummary) => {
+    setSelectedEdge(null);
+    setPreview(null);
+    start(game);
+  };
+
+  const focused = web ? web.nodes.get(web.focus) : undefined;
+  const edge = web && selectedEdge ? web.edges.get(selectedEdge) : undefined;
+  const nameOf = (id: number) => web?.nodes.get(id)?.display_name ?? "";
 
   return (
     <div className="app">
@@ -38,51 +60,75 @@ export default function App() {
           <Logo />
           <span>Overworld</span>
         </div>
-        <SearchBox
-          onPick={(game) => {
-            setSelectedEdge(null);
-            start(game);
-          }}
-        />
+        <SearchBox onPick={startWeb} />
       </header>
 
-      <main className="app-main">
-        {web ? (
-          <WebCanvas
-            web={web}
-            positions={positions}
-            pending={pending}
-            selectedEdge={selectedEdge}
-            onOpen={(id) => {
+      <div className="app-body">
+        <main className="app-main">
+          {web ? (
+            <WebCanvas
+              web={web}
+              positions={positions}
+              pending={pending}
+              selectedEdge={selectedEdge}
+              onOpen={(id) => {
+                setSelectedEdge(null);
+                setPreview(null);
+                open(id);
+              }}
+              onSelectEdge={setSelectedEdge}
+              edgeCard={
+                edge && (
+                  <SharesCard
+                    key={edge.key}
+                    a={{ id: edge.a, name: nameOf(edge.a) }}
+                    b={{ id: edge.b, name: nameOf(edge.b) }}
+                    onClose={() => setSelectedEdge(null)}
+                  />
+                )
+              }
+            />
+          ) : (
+            <div className="empty-state">
+              <p className="empty-title">Explore the overworld of video games</p>
+              <p className="empty-hint">Search for a game you love to start a web.</p>
+            </div>
+          )}
+
+          {error && (
+            <div role="alert" className="toast">
+              {error}
+            </div>
+          )}
+
+          {web && (
+            <div className="legend">
+              {LEGEND.map(({ type, label }) => (
+                <span key={type} className="legend-item">
+                  <span
+                    className="legend-swatch"
+                    style={{ background: `linear-gradient(90deg, var(--${type}-a), var(--${type}-b))` }}
+                  />
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
+        </main>
+
+        {focused && (
+          <GamePanel
+            game={preview ?? focused}
+            backTo={preview ? focused.display_name : null}
+            onBack={() => setPreview(null)}
+            onPreview={(game) => {
               setSelectedEdge(null);
-              open(id);
+              setPreview(game);
             }}
-            onSelectEdge={setSelectedEdge}
+            onStartWeb={startWeb}
           />
-        ) : (
-          <div className="empty-state">
-            <p className="empty-title">Explore the overworld of video games</p>
-            <p className="empty-hint">Search for a game you love to start a web.</p>
-          </div>
         )}
-
-        {error && (
-          <div role="alert" className="toast">
-            {error}
-          </div>
-        )}
-
-        {web && (
-          <div className="legend">
-            {LEGEND.map(({ type, label }) => (
-              <span key={type} className="legend-item">
-                <span className="legend-swatch" style={{ background: `linear-gradient(90deg, var(--${type}-a), var(--${type}-b))` }} />
-                {label}
-              </span>
-            ))}
-          </div>
-        )}
-      </main>
+      </div>
     </div>
   );
 }

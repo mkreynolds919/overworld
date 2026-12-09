@@ -91,6 +91,16 @@
   fill: rgba(30, 41, 59, 0.1);
 }
 
+.node-cover {
+  animation: cover-in 0.3s ease-out both;
+}
+
+@keyframes cover-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .node-abbr {
   text-anchor: middle;
   font-weight: 800;
@@ -190,4 +200,11 @@
 
 .zoom-controls button:hover {
   background: var(--hover);
+}
+
+/* Card beside the selected edge */
+
+.edge-card {
+  position: absolute;
+  z-index: 5;
 }
