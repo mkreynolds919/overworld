@@ -8,6 +8,7 @@ DATA_DIR = REPO_ROOT / "data"
 TOKEN_CACHE = DATA_DIR / ".twitch_token.json"
 DEFAULT_CORS_ORIGINS = ("http://localhost:5173",)
 MIN_RATINGS = 10
+RANDOM_POOL = 2000  # random starts come from this many most-rated games
 
 
 def load_credentials() -> tuple[str, str]:

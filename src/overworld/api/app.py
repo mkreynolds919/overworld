@@ -1,7 +1,8 @@
+import random
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from overworld.api.catalog import DEFAULT_WEIGHTS, EDGE_TYPES, Catalog
@@ -19,8 +20,12 @@ EdgeType = Literal["series", "developer", "content"]
 
 
 def create_app(
-    catalog: Catalog | None = None, cors_origins: list[str] | None = None
+    catalog: Catalog | None = None,
+    cors_origins: list[str] | None = None,
+    rng: random.Random | None = None,
 ) -> FastAPI:
+    rng = rng or random.Random()
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if catalog is None:
@@ -63,6 +68,11 @@ def create_app(
         cat: Catalog = Depends(get_catalog),
     ):
         return [cat.summary(g) for g in cat.search(q, limit)]
+
+    @app.get("/games/random", response_model=GameSummary)
+    def random_game(response: Response, cat: Catalog = Depends(get_catalog)):
+        response.headers["Cache-Control"] = "no-store"
+        return cat.summary(cat.random_id(rng))
 
     @app.get("/games/{game_id}", response_model=GameDetail)
     def game(game_id: int, cat: Catalog = Depends(get_catalog)):

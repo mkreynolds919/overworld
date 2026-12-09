@@ -1,10 +1,11 @@
 # Load everything the API serves, once: games, edges, and version families
 
+import random
 from collections import Counter
 
 import pandas as pd
 
-from overworld.config import DATA_DIR, MIN_RATINGS
+from overworld.config import DATA_DIR, MIN_RATINGS, RANDOM_POOL
 from overworld.graph.families import version_families
 from overworld.graph.games_table import normalize_series
 from overworld.models.ppr import PersonalizedPageRank, product_recommender
@@ -196,3 +197,8 @@ class Catalog:
             m = self.recommender(weights).best_bridge(ra, rb)
             bridge = self.summary(int(self.rep_of[m])) if m is not None else None
         return {"shares": shares, "connected_through": bridge}
+
+    def random_id(self, rng: random.Random, pool: int = RANDOM_POOL) -> int:
+        # Pick a random game from the most-rated pool
+        top = self.representatives.index[:pool]
+        return int(top[rng.randrange(len(top))])
