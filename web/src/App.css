@@ -13,8 +13,8 @@
   height: 72px;
   flex-shrink: 0;
   padding: 0 24px;
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid #e3e7ed;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
 }
 
 .app-brand {
@@ -68,12 +68,12 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 8px 16px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 999px;
   box-shadow: var(--shadow-soft);
   font-size: 14px;
   font-weight: 700;
-  color: #b42318;
+  color: var(--danger);
 }
 
 .legend {
@@ -83,7 +83,7 @@
   display: flex;
   gap: 20px;
   padding: 12px 16px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 14px;
   box-shadow: var(--shadow-soft);
   font-size: 13px;
@@ -126,7 +126,7 @@
   padding: 0 16px;
   border: 2px solid var(--line);
   border-radius: 999px;
-  background: #f1f3f6;
+  background: var(--hover);
   font-size: 14px;
   font-weight: 700;
   color: var(--muted);
@@ -136,7 +136,7 @@
 .type-pill.is-on {
   border-color: transparent;
   background:
-    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
     linear-gradient(90deg, var(--a), var(--b)) border-box;
   color: var(--text);
 }
@@ -172,7 +172,7 @@
   gap: 8px;
   max-width: calc(100% - 32px);
   padding: 4px 14px 4px 4px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 999px;
   box-shadow: var(--shadow-soft);
   font-size: 13px;
@@ -232,4 +232,21 @@
 .trail [aria-current="page"] {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--hover);
 }

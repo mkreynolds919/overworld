@@ -155,8 +155,8 @@ export function WebCanvas({ web, positions, pending, selectedEdge, onOpen, onSel
             <stop offset="1" stopColor="#d16bff" />
           </linearGradient>
           <linearGradient id="ow-fill-focus" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f3f6ff" />
-            <stop offset="1" stopColor="#f8f0ff" />
+            <stop offset="0" style={{ stopColor: "var(--focus-tint-a)" }} />
+            <stop offset="1" style={{ stopColor: "var(--focus-tint-b)" }} />
           </linearGradient>
         </defs>
 
@@ -227,7 +227,7 @@ export function WebCanvas({ web, positions, pending, selectedEdge, onOpen, onSel
                     <g className="node-body">
                       {isFocus && <circle className="node-halo" r={r + 9} />}
                       <circle className="node-shadow" r={r + 1} cy={3} />
-                      <circle className="node-fill" r={r} fill={look ? `url(#ow-fill-${look})` : "#fff"} />
+                      <circle className="node-fill" r={r} fill={look ? `url(#ow-fill-${look})` : "var(--surface)"} />
                       {cover ? (
                         <image
                           className="node-cover"
@@ -249,7 +249,7 @@ export function WebCanvas({ web, positions, pending, selectedEdge, onOpen, onSel
                         className="node-ring"
                         r={r}
                         fill="none"
-                        stroke={look ? `url(#ow-ring-${look})` : "#d7dce3"}
+                        stroke={look ? `url(#ow-ring-${look})` : "var(--line)"}
                         strokeWidth={isFocus ? 5 : 3.5}
                       />
                       {pending.has(game.id) && <circle className="node-spinner" r={r + 6} />}

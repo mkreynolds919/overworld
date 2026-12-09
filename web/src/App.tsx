@@ -3,6 +3,7 @@ import type { EdgeType, GameSummary } from "./api/types";
 import { GamePanel } from "./panel/GamePanel";
 import { SharesCard } from "./panel/SharesCard";
 import { SearchBox } from "./search/SearchBox";
+import { useTheme } from "./theme/useTheme";
 import { WebCanvas } from "./web/WebCanvas";
 import type { Point } from "./web/geometry";
 import { useForceLayout } from "./web/useForceLayout";
@@ -18,14 +19,15 @@ function Logo() {
     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
       <line x1="8" y1="21" x2="15" y2="9" stroke="var(--series-a)" strokeWidth="2.5" />
       <line x1="15" y1="9" x2="23" y2="20" stroke="var(--developer-b)" strokeWidth="2.5" />
-      <circle cx="8" cy="21" r="5" fill="#fff" stroke="var(--text)" strokeWidth="2.5" />
-      <circle cx="15" cy="9" r="5" fill="#fff" stroke="var(--text)" strokeWidth="2.5" />
-      <circle cx="23" cy="20" r="5" fill="#fff" stroke="var(--text)" strokeWidth="2.5" />
+      <circle cx="8" cy="21" r="5" fill="var(--surface)" stroke="var(--text)" strokeWidth="2.5" />
+      <circle cx="15" cy="9" r="5" fill="var(--surface)" stroke="var(--text)" strokeWidth="2.5" />
+      <circle cx="23" cy="20" r="5" fill="var(--surface)" stroke="var(--text)" strokeWidth="2.5" />
     </svg>
   );
 }
 
 export default function App() {
+  const { theme, toggle: toggleTheme } = useTheme();
   const [types, setTypes] = useState<readonly EdgeType[]>(ALL_TYPES);
   const [seed, setSeed] = useState<ReadonlyMap<number, Point> | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
@@ -123,6 +125,24 @@ export default function App() {
             );
           })}
         </div>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Light mode" : "Dark mode"}
+        >
+          {theme === "dark" ? (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" />
+              <path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8" />
+            </svg>
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+            </svg>
+          )}
+        </button>
       </header>
 
       <div className="app-body">

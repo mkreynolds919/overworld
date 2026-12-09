@@ -7,8 +7,8 @@
   height: 100%;
   padding: 24px 28px;
   overflow-y: auto;
-  background: #fff;
-  border-left: 1px solid #e3e7ed;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
 }
 
 /* The panel scrolls as a whole; its sections keep their natural height. */
@@ -21,7 +21,7 @@
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -41,14 +41,19 @@
   height: 420px;
   margin: -24px -28px 0;
   overflow: hidden;
-  background: linear-gradient(135deg, #eef3ff, #f6eeff);
+  background: linear-gradient(135deg, var(--focus-tint-a), var(--focus-tint-b));
 }
 
 .panel-hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.85) 88%, #fff 100%);
+  background: linear-gradient(
+    to bottom,
+    transparent 55%,
+    color-mix(in srgb, var(--surface) 85%, transparent) 88%,
+    var(--surface) 100%
+  );
   pointer-events: none;
 }
 
@@ -72,7 +77,7 @@
 .panel-hero-abbr {
   font-size: 56px;
   font-weight: 800;
-  color: #8b5cf6;
+  color: var(--accent);
 }
 
 .panel-back {
@@ -80,7 +85,7 @@
   top: 16px;
   left: 16px;
   z-index: 2;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
 }
 
 .panel-title h2 {
@@ -145,7 +150,7 @@
   background: none;
   font-size: 13px;
   font-weight: 800;
-  color: #4f46e5;
+  color: var(--link);
   cursor: pointer;
 }
 
@@ -163,18 +168,18 @@
 }
 
 .tone-series {
-  background: #ecebff;
-  color: #3b3fc4;
+  background: var(--series-tag-bg);
+  color: var(--series-tag-fg);
 }
 
 .tone-developer {
-  background: #ffede6;
-  color: #a3401f;
+  background: var(--developer-tag-bg);
+  color: var(--developer-tag-fg);
 }
 
 .tone-content {
-  background: #e1f7f1;
-  color: #0b6b5e;
+  background: var(--content-tag-bg);
+  color: var(--content-tag-fg);
 }
 
 .panel-versions {
@@ -189,7 +194,7 @@
 .panel-versions li {
   padding: 7px 12px;
   border-radius: 10px;
-  background: #f5f6f9;
+  background: var(--surface-2);
   font-size: 14px;
   font-weight: 600;
 }
@@ -203,7 +208,7 @@
 
 .panel-recs {
   padding-top: 16px;
-  border-top: 1px solid #eef1f5;
+  border-top: 1px solid var(--divider);
 }
 
 .rec-row {
@@ -221,7 +226,7 @@
   padding: 8px;
   border: 0;
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   cursor: pointer;
 }
@@ -238,7 +243,7 @@
   height: 48px;
   flex-shrink: 0;
   padding: 3px;
-  border: 2.5px dashed #7c5cff;
+  border: 2.5px dashed var(--accent);
   border-radius: 50%;
   font-size: 10px;
   font-weight: 800;
@@ -282,7 +287,7 @@
   flex-shrink: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 

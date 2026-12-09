@@ -1,9 +1,24 @@
 :root {
-  --text: #1e293b;
-  --muted: #5b6472;
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --bg: #f5f6f9;
+  --dot: #cbd2dc;
+  --glow-a: rgba(155, 107, 255, 0.1);
+  --glow-b: rgba(79, 139, 255, 0.1);
+  --surface: #ffffff;
+  --surface-2: #f5f6f9;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --border: #e3e7ed;
+  --divider: #eef1f5;
   --line: #d7dce3;
   --hover: #f1f3f6;
+  --text: #1e293b;
+  --muted: #5b6472;
+  --link: #4f46e5;
+  --danger: #b42318;
 
+  /* Connection types: vivid gradients (same in both themes) */
   --series-a: #4f8bff;
   --series-b: #9b6bff;
   --developer-a: #ffb13d;
@@ -11,10 +26,74 @@
   --content-a: #22c7c2;
   --content-b: #4ade80;
 
+  /* Pastel node fills */
+  --series-tint-a: #f1f5ff;
+  --series-tint-b: #f6f0ff;
+  --developer-tint-a: #fff8ec;
+  --developer-tint-b: #fff0f3;
+  --content-tint-a: #edfbfa;
+  --content-tint-b: #effcf3;
+  --focus-tint-a: #f3f6ff;
+  --focus-tint-b: #f8f0ff;
+
+  /* Tag chips */
+  --series-tag-bg: #ecebff;
+  --series-tag-fg: #3b3fc4;
+  --developer-tag-bg: #ffede6;
+  --developer-tag-fg: #a3401f;
+  --content-tag-bg: #e1f7f1;
+  --content-tag-fg: #0b6b5e;
+
   --focus-ring: linear-gradient(135deg, #5aa9ff, #8b5cf6 55%, #d16bff);
   --primary: linear-gradient(90deg, #3d5afe, #7c3aed);
+  --accent: #7c5cff;
+  --halo: rgba(139, 92, 246, 0.15);
   --shadow-soft: 0 2px 8px rgba(30, 41, 59, 0.1);
   --shadow-card: 0 10px 30px rgba(30, 41, 59, 0.18);
+  --node-shadow: rgba(30, 41, 59, 0.1);
+}
+
+/* Dark palette: used when chosen, or when the system prefers dark and nothing was chosen. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f1220;
+  --dot: #2b3148;
+  --glow-a: rgba(155, 107, 255, 0.16);
+  --glow-b: rgba(79, 139, 255, 0.14);
+  --surface: #171b2b;
+  --surface-2: #1f2437;
+  --header-bg: rgba(23, 27, 43, 0.9);
+  --border: #262c40;
+  --divider: #232941;
+  --line: #363d57;
+  --hover: #232941;
+  --text: #e7eaf3;
+  --muted: #9aa3b8;
+  --link: #a8a3ff;
+  --danger: #ff8a80;
+
+  --series-tint-a: #1c2244;
+  --series-tint-b: #261d44;
+  --developer-tint-a: #36281a;
+  --developer-tint-b: #381c27;
+  --content-tint-a: #133230;
+  --content-tint-b: #15321f;
+  --focus-tint-a: #1e2548;
+  --focus-tint-b: #2a1f4a;
+
+  --series-tag-bg: rgba(124, 108, 255, 0.2);
+  --series-tag-fg: #c2bdff;
+  --developer-tag-bg: rgba(255, 138, 102, 0.18);
+  --developer-tag-fg: #ffbca6;
+  --content-tag-bg: rgba(46, 207, 166, 0.16);
+  --content-tag-fg: #86e8cf;
+
+  --accent: #9b84ff;
+  --halo: rgba(155, 120, 255, 0.25);
+  --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.55);
+  --node-shadow: rgba(0, 0, 0, 0.35);
 }
 
 *,
@@ -33,11 +112,11 @@ body,
 body {
   font-family: "Nunito", system-ui, sans-serif;
   color: var(--text);
-  background-color: #f5f6f9;
+  background-color: var(--bg);
   background-image:
-    radial-gradient(700px circle at 8% 92%, rgba(155, 107, 255, 0.1), transparent 60%),
-    radial-gradient(600px circle at 70% 6%, rgba(79, 139, 255, 0.1), transparent 60%),
-    radial-gradient(circle, #cbd2dc 1.3px, transparent 1.7px);
+    radial-gradient(700px circle at 8% 92%, var(--glow-a), transparent 60%),
+    radial-gradient(600px circle at 70% 6%, var(--glow-b), transparent 60%),
+    radial-gradient(circle, var(--dot) 1.3px, transparent 1.7px);
   background-size: 100% 100%, 100% 100%, 20px 20px;
   background-attachment: fixed;
 }
