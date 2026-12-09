@@ -3,8 +3,8 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Api } from "../api/games";
 import { ApiError } from "../api/http";
-import type { EdgeType, GameSummary, NeighborPage } from "../api/types";
-import { NEIGHBOR_FETCH } from "./model";
+import type { EdgeType, GameDetail, GameSummary, NeighborPage } from "../api/types";
+import { NEIGHBOR_FETCH, startWeb } from "./model";
 import { useWeb } from "./useWeb";
 
 const TYPES: readonly EdgeType[] = ["series", "developer", "content"];
@@ -32,8 +32,9 @@ function setup() {
     calls.push(d);
     return d.promise;
   });
-  const { result } = renderHook(() => useWeb(TYPES, fetchNeighbors));
-  return { result, fetchNeighbors, calls };
+  const fetchGame = vi.fn<Api["game"]>(async (id) => ({ ...game(id) }) as GameDetail);
+  const { result } = renderHook(() => useWeb(TYPES, fetchNeighbors, fetchGame));
+  return { result, fetchNeighbors, fetchGame, calls };
 }
 
 const ids = (web: { nodes: ReadonlyMap<number, unknown> } | null) => [...(web?.nodes.keys() ?? [])];
@@ -94,5 +95,40 @@ describe("useWeb", () => {
 
     act(() => result.current.open(1));
     expect(fetchNeighbors).toHaveBeenCalledTimes(2);
+  });
+
+  it("replays a web with new types, keeping the old one on screen until it's ready", async () => {
+    const { result, fetchNeighbors, calls } = setup();
+    act(() => result.current.start(game(1)));
+    await act(async () => calls[0].resolve(page(2, 3)));
+    act(() => result.current.open(2));
+    await act(async () => calls[1].resolve(page(4)));
+
+    act(() => result.current.replayWeb(game(1), [1, 2], 2, ["developer"]));
+    expect(fetchNeighbors).toHaveBeenLastCalledWith(2, ["developer"], NEIGHBOR_FETCH, expect.any(AbortSignal));
+    expect(ids(result.current.web)).toEqual([1, 2, 3, 4]);
+
+    await act(async () => {
+      calls[2].resolve(page(2, 5));
+      calls[3].resolve(page(6));
+    });
+    expect(ids(result.current.web)).toEqual([1, 2, 5, 6]);
+    expect(result.current.web?.focus).toBe(2);
+  });
+
+  it("replays from a bare id by fetching the starting game first", async () => {
+    const { result, fetchGame, calls } = setup();
+    act(() => result.current.replayWeb(7, [7], 7, TYPES));
+    expect(fetchGame).toHaveBeenCalledWith(7, expect.any(AbortSignal));
+    await act(async () => calls[0].resolve(page(8)));
+    expect(ids(result.current.web)).toEqual([7, 8]);
+  });
+
+  it("restores a saved web without any requests", () => {
+    const { result, fetchNeighbors } = setup();
+    const saved = { ...startWeb(game(1)), expanded: [1] };
+    act(() => result.current.restore(saved));
+    expect(result.current.web).toBe(saved);
+    expect(fetchNeighbors).not.toHaveBeenCalled();
   });
 });

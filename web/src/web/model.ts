@@ -61,3 +61,23 @@ export function expand(
 
   return { ...web, nodes, edges, focus: id, expanded: [...web.expanded, id] };
 }
+
+/**
+ * Rebuilds a web from its starting game and the order games were expanded in, using
+ * freshly fetched neighbors. Used when filters change (same games, new connections)
+ * and when opening a shared link. Games that no longer appear are skipped, and focus
+ * falls back to the root if the focused game is gone.
+ */
+export function replay(
+  root: GameSummary,
+  plan: readonly number[],
+  pages: ReadonlyMap<number, readonly Neighbor[]>,
+  focus: number,
+): WebState {
+  let web = startWeb(root);
+  for (const id of plan) {
+    const neighbors = pages.get(id);
+    if (neighbors && web.nodes.has(id)) web = expand(web, id, neighbors);
+  }
+  return { ...web, focus: web.nodes.has(focus) ? focus : root.id };
+}

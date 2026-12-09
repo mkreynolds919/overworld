@@ -1,20 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { EdgeType, GameSummary } from "./api/types";
 import { GamePanel } from "./panel/GamePanel";
 import { SharesCard } from "./panel/SharesCard";
 import { SearchBox } from "./search/SearchBox";
 import { WebCanvas } from "./web/WebCanvas";
+import type { Point } from "./web/geometry";
 import { useForceLayout } from "./web/useForceLayout";
 import { useWeb } from "./web/useWeb";
+import { useWebHistory } from "./web/useWebHistory";
+import { ALL_TYPES } from "./web/urlState";
 import "./App.css";
 
-const ALL_TYPES: readonly EdgeType[] = ["series", "developer", "content"];
-
-const LEGEND: { type: EdgeType; label: string }[] = [
-  { type: "series", label: "Series" },
-  { type: "developer", label: "Developer" },
-  { type: "content", label: "Tags" },
-];
+const TYPE_LABELS: Record<EdgeType, string> = { series: "Series", developer: "Developer", content: "Tags" };
 
 function Logo() {
   return (
@@ -29,10 +26,47 @@ function Logo() {
 }
 
 export default function App() {
-  const { web, pending, error, start, open } = useWeb(ALL_TYPES);
-  const positions = useForceLayout(web);
+  const [types, setTypes] = useState<readonly EdgeType[]>(ALL_TYPES);
+  const [seed, setSeed] = useState<ReadonlyMap<number, Point> | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [preview, setPreview] = useState<GameSummary | null>(null);
+
+  const { web, pending, error, start, open, replayWeb, restore } = useWeb(types);
+  const positions = useForceLayout(web, seed);
+
+  const clearOverlays = () => {
+    setSelectedEdge(null);
+    setPreview(null);
+  };
+
+  const history = useWebHistory({
+    web,
+    positions,
+    types,
+    busy: pending.size > 0,
+    onStart: (game) => {
+      clearOverlays();
+      setSeed(null);
+      start(game);
+    },
+    onRestore: (snapshot) => {
+      clearOverlays();
+      setTypes(snapshot.types);
+      setSeed(snapshot.positions);
+      restore(snapshot.web);
+    },
+    onReplay: (loc) => {
+      clearOverlays();
+      setTypes(loc.types);
+      setSeed(null);
+      replayWeb(loc.root, loc.open, loc.focus, loc.types);
+    },
+    onClear: () => {
+      clearOverlays();
+      setSeed(null);
+      restore(null);
+    },
+  });
 
   // Escape closes the Shares card from anywhere.
   useEffect(() => {
@@ -43,10 +77,16 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const startWeb = (game: GameSummary) => {
+  // Filters rebuild the web: same starting game and expansions, new connections.
+  const toggleType = (type: EdgeType) => {
+    const next = types.includes(type)
+      ? types.filter((t) => t !== type)
+      : ALL_TYPES.filter((t) => t === type || types.includes(t));
+    if (next.length === 0) return;
+    setTypes(next);
     setSelectedEdge(null);
-    setPreview(null);
-    start(game);
+    const root = web?.nodes.get(web.root);
+    if (web && root) replayWeb(root, web.expanded, web.focus, next);
   };
 
   const focused = web ? web.nodes.get(web.focus) : undefined;
@@ -60,7 +100,29 @@ export default function App() {
           <Logo />
           <span>Overworld</span>
         </div>
-        <SearchBox onPick={startWeb} />
+        <SearchBox onPick={history.goTo} />
+        <div className="connect-by" role="group" aria-label="Connect games by">
+          <span className="connect-label">Connect by</span>
+          {ALL_TYPES.map((type) => {
+            const on = types.includes(type);
+            const last = on && types.length === 1;
+            return (
+              <button
+                key={type}
+                type="button"
+                className={on ? "type-pill is-on" : "type-pill"}
+                aria-pressed={on}
+                aria-disabled={last}
+                title={last ? "At least one kind of connection is needed" : undefined}
+                onClick={() => toggleType(type)}
+                style={{ "--a": `var(--${type}-a)`, "--b": `var(--${type}-b)` } as CSSProperties}
+              >
+                <span className="type-dot" />
+                {TYPE_LABELS[type]}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       <div className="app-body">
@@ -72,8 +134,7 @@ export default function App() {
               pending={pending}
               selectedEdge={selectedEdge}
               onOpen={(id) => {
-                setSelectedEdge(null);
-                setPreview(null);
+                clearOverlays();
                 open(id);
               }}
               onSelectEdge={setSelectedEdge}
@@ -95,6 +156,30 @@ export default function App() {
             </div>
           )}
 
+          {history.canGoBack && (
+            <nav className="trail" aria-label="Webs you've visited">
+              <button type="button" className="trail-back" onClick={history.back} aria-label="Back to the previous web">
+                ←
+              </button>
+              <ol>
+                {history.trail.map((crumb, level) => {
+                  const current = level === history.trail.length - 1;
+                  return (
+                    <li key={`${level}-${crumb.id}`}>
+                      {current ? (
+                        <span aria-current="page">{crumb.name}</span>
+                      ) : (
+                        <button type="button" onClick={() => history.jumpTo(level)}>
+                          {crumb.name}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          )}
+
           {error && (
             <div role="alert" className="toast">
               {error}
@@ -103,13 +188,13 @@ export default function App() {
 
           {web && (
             <div className="legend">
-              {LEGEND.map(({ type, label }) => (
-                <span key={type} className="legend-item">
+              {ALL_TYPES.map((type) => (
+                <span key={type} className={types.includes(type) ? "legend-item" : "legend-item is-off"}>
                   <span
                     className="legend-swatch"
                     style={{ background: `linear-gradient(90deg, var(--${type}-a), var(--${type}-b))` }}
                   />
-                  {label}
+                  {TYPE_LABELS[type]}
                 </span>
               ))}
             </div>
@@ -125,7 +210,7 @@ export default function App() {
               setSelectedEdge(null);
               setPreview(game);
             }}
-            onStartWeb={startWeb}
+            onStartWeb={history.goTo}
           />
         )}
       </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameSummary, Neighbor } from "../api/types";
-import { edgeKey, expand, focusOn, startWeb } from "./model";
+import { edgeKey, expand, focusOn, replay, startWeb } from "./model";
 
 const game = (id: number): GameSummary => ({ id, display_name: `G${id}`, year: null, cover_url: null });
 const nb = (id: number, weight = 1): Neighbor => ({ ...game(id), weight, edges: { series: weight } });
@@ -70,5 +70,24 @@ describe("expand", () => {
     expand(before, 1, [nb(2)], 5);
     expect(before.nodes.size).toBe(1);
     expect(before.expanded).toEqual([]);
+  });
+});
+
+describe("replay", () => {
+  it("re-expands in order and skips games that no longer appear", () => {
+    const pages = new Map([
+      [1, [nb(2), nb(3)]],
+      [9, [nb(10)]],
+      [2, [nb(4)]],
+    ]);
+    const web = replay(game(1), [1, 9, 2], pages, 4);
+    expect([...web.nodes.keys()]).toEqual([1, 2, 3, 4]);
+    expect(web.expanded).toEqual([1, 2]);
+    expect(web.focus).toBe(4);
+  });
+
+  it("falls back to the root when the focused game is gone", () => {
+    const web = replay(game(1), [1], new Map([[1, [nb(2)]]]), 99);
+    expect(web.focus).toBe(1);
   });
 });

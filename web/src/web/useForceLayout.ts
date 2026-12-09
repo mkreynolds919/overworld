@@ -24,7 +24,11 @@ const EMPTY: ReadonlyMap<number, Point> = new Map();
  * across expansions: existing games keep their spots, new ones start beside the game
  * they came from, and the simulation stops by itself once the layout settles.
  */
-export function useForceLayout(web: WebState | null): ReadonlyMap<number, Point> {
+export function useForceLayout(
+  web: WebState | null,
+  /** Saved positions to start a web from, so going back shows it the way it was. */
+  seed: ReadonlyMap<number, Point> | null = null,
+): ReadonlyMap<number, Point> {
   const [positions, setPositions] = useState<ReadonlyMap<number, Point>>(EMPTY);
   const simRef = useRef<Simulation<SimNode, SimLink> | null>(null);
   const nodesRef = useRef(new Map<number, SimNode>());
@@ -60,10 +64,18 @@ export function useForceLayout(web: WebState | null): ReadonlyMap<number, Point>
       return;
     }
 
-    // A new web starts from scratch.
+    // A new web starts from scratch, or from saved positions when one is being restored.
+    let restored = false;
     if (rootRef.current !== root) {
       known.clear();
       rootRef.current = root;
+      if (seed) {
+        for (const id of webNodes.keys()) {
+          const p = seed.get(id);
+          if (p) known.set(id, id === root ? { id, x: 0, y: 0, fx: 0, fy: 0 } : { id, x: p.x, y: p.y });
+        }
+        restored = known.size === webNodes.size;
+      }
     }
 
     for (const id of [...known.keys()]) {
@@ -111,9 +123,9 @@ export function useForceLayout(web: WebState | null): ReadonlyMap<number, Point>
       .on("tick", () => {
         setPositions(new Map(nodes.map((n) => [n.id, { x: n.x ?? 0, y: n.y ?? 0 }])));
       })
-      .alpha(0.9)
+      .alpha(restored ? 0.05 : 0.9)
       .restart();
-  }, [webNodes, webEdges, root]);
+  }, [webNodes, webEdges, root, seed]);
 
   return web ? positions : EMPTY;
 }
