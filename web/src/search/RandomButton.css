@@ -1,0 +1,61 @@
+.random {
+  position: relative;
+}
+
+.random-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 14px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--focus-ring) border-box;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.random-button:hover {
+  background:
+    linear-gradient(var(--hover), var(--hover)) padding-box,
+    var(--focus-ring) border-box;
+}
+
+.random-button svg {
+  color: var(--accent);
+  transition: transform 0.3s;
+}
+
+.random-button:hover svg {
+  transform: rotate(-12deg);
+}
+
+.random-button.is-rolling svg {
+  animation: roll 0.6s linear infinite;
+}
+
+@keyframes roll {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .random-button.is-rolling svg {
+    animation: none;
+  }
+}
+
+.random-error {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--danger);
+}

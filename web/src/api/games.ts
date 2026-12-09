@@ -17,6 +17,8 @@ export function makeApi(getJson: GetJson) {
     search: (q: string, limit = 10, signal?: AbortSignal) =>
       getJson<GameSummary[]>("/games/search", { q, limit }, signal),
 
+    random: (signal?: AbortSignal) => getJson<GameSummary>("/games/random", {}, signal),
+
     game: (id: number, signal?: AbortSignal) => getJson<GameDetail>(`/games/${id}`, {}, signal),
 
     neighbors: (id: number, types: readonly EdgeType[], limit: number, signal?: AbortSignal) =>

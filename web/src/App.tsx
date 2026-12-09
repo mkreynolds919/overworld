@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import type { EdgeType, GameSummary } from "./api/types";
 import { GamePanel } from "./panel/GamePanel";
 import { SharesCard } from "./panel/SharesCard";
+import { RandomButton } from "./search/RandomButton";
 import { SearchBox } from "./search/SearchBox";
 import { useTheme } from "./theme/useTheme";
 import { WebCanvas } from "./web/WebCanvas";
@@ -103,6 +104,7 @@ export default function App() {
           <span>Overworld</span>
         </div>
         <SearchBox onPick={history.goTo} />
+        <RandomButton onPick={history.goTo} />
         <div className="connect-by" role="group" aria-label="Connect games by">
           <span className="connect-label">Connect by</span>
           {ALL_TYPES.map((type) => {
@@ -172,7 +174,7 @@ export default function App() {
           ) : (
             <div className="empty-state">
               <p className="empty-title">Explore the overworld of video games</p>
-              <p className="empty-hint">Search for a game you love to start a web.</p>
+              <p className="empty-hint">Search for a game you love to start a web, or press Surprise me.</p>
             </div>
           )}
 
