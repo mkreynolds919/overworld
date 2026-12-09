@@ -1,6 +1,6 @@
 import type { EdgeType, GameSummary, Neighbor } from "../api/types";
 
-export const NEW_PER_EXPAND = 8;
+export const NEW_PER_EXPAND = 5;
 export const NEIGHBOR_FETCH = 25;
 
 export interface WebEdge {
@@ -48,17 +48,15 @@ export function expand(
   const edges = new Map(web.edges);
   let added = 0;
 
+  // Only games new to the web are added, each with the one edge that brought it in,
+  // so the web stays a tree: no lines crossing back to games already on screen.
   for (const n of neighbors) {
-    if (n.id === id) continue;
-    if (!nodes.has(n.id)) {
-      if (added >= maxNew) continue;
-      nodes.set(n.id, toSummary(n));
-      added++;
-    }
+    if (added >= maxNew) break;
+    if (n.id === id || nodes.has(n.id)) continue;
+    nodes.set(n.id, toSummary(n));
     const key = edgeKey(id, n.id);
-    if (!edges.has(key)) {
-      edges.set(key, { key, a: Math.min(id, n.id), b: Math.max(id, n.id), weight: n.weight, edges: n.edges });
-    }
+    edges.set(key, { key, a: Math.min(id, n.id), b: Math.max(id, n.id), weight: n.weight, edges: n.edges });
+    added++;
   }
 
   return { ...web, nodes, edges, focus: id, expanded: [...web.expanded, id] };

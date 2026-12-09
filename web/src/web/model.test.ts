@@ -31,18 +31,25 @@ describe("expand", () => {
     expect(web.expanded).toEqual([1]);
   });
 
-  it("links to games already on screen without using a slot", () => {
-    let web = expand(startWeb(game(1)), 1, [nb(2), nb(3)], 8);
+  it("skips games already on screen, adds no edge to them, and fills the slot with the next new one", () => {
+    let web = expand(startWeb(game(1)), 1, [nb(2), nb(3)], 5);
     web = expand(web, 2, [nb(3), nb(4), nb(5)], 1);
-    expect(web.edges.has("2-3")).toBe(true);
+    expect(web.edges.has("2-3")).toBe(false);
     expect(web.nodes.has(4)).toBe(true);
     expect(web.nodes.has(5)).toBe(false);
   });
 
+  it("keeps the web a tree: one edge per game after the root", () => {
+    let web = expand(startWeb(game(1)), 1, [nb(2), nb(3)], 5);
+    web = expand(web, 2, [nb(1), nb(3), nb(4)], 5);
+    web = expand(web, 3, [nb(1), nb(2), nb(4), nb(5)], 5);
+    expect(web.edges.size).toBe(web.nodes.size - 1);
+  });
+
   it("only refocuses a game that was already expanded", () => {
-    const once = expand(startWeb(game(1)), 1, [nb(2)], 8);
+    const once = expand(startWeb(game(1)), 1, [nb(2)], 5);
     const moved = focusOn(once, 2);
-    const again = expand(moved, 1, [nb(9)], 8);
+    const again = expand(moved, 1, [nb(9)], 5);
     expect(again.nodes.has(9)).toBe(false);
     expect(again.focus).toBe(1);
   });
@@ -53,14 +60,14 @@ describe("expand", () => {
   });
 
   it("keeps relationship data on edges, not nodes", () => {
-    const web = expand(startWeb(game(1)), 1, [nb(2, 0.7)], 8);
+    const web = expand(startWeb(game(1)), 1, [nb(2, 0.7)], 5);
     expect(web.nodes.get(2)).toEqual(game(2));
     expect(web.edges.get("1-2")).toMatchObject({ a: 1, b: 2, weight: 0.7 });
   });
 
   it("never changes the web it was given", () => {
     const before = startWeb(game(1));
-    expand(before, 1, [nb(2)], 8);
+    expand(before, 1, [nb(2)], 5);
     expect(before.nodes.size).toBe(1);
     expect(before.expanded).toEqual([]);
   });
