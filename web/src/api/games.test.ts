@@ -4,7 +4,7 @@ import type { GetJson } from "./http";
 
 function setup() {
   const getJson = vi.fn<GetJson>(async () => undefined as never);
-  return { getJson, api: makeApi(getJson) };
+  return { getJson, api: makeApi(getJson as unknown as GetJson) };
 }
 
 describe("api", () => {
