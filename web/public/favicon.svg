@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="series" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8bff"/>
+      <stop offset="1" stop-color="#9b6bff"/>
+    </linearGradient>
+    <linearGradient id="developer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb13d"/>
+      <stop offset="1" stop-color="#ff6b8b"/>
+    </linearGradient>
+    <linearGradient id="content" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22c7c2"/>
+      <stop offset="1" stop-color="#4ade80"/>
+    </linearGradient>
+  </defs>
+  <!-- a tiny web: three games, one per connection color, linked by edges -->
+  <path d="M7 24.5 L16 7.5 L25 23.5" fill="none" stroke="#8b95a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="7.5" r="6.5" fill="url(#series)"/>
+  <circle cx="7" cy="24.5" r="6.5" fill="url(#developer)"/>
+  <circle cx="25" cy="23.5" r="6.5" fill="url(#content)"/>
+</svg>
