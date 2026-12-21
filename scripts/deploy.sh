@@ -49,6 +49,11 @@ deploy_api() {
         docker build --provenance=false -t "$image" .
         # no docker login: ~/.docker/config.json routes this registry to the ECR credential helper
         # which fetches fresh token per push
+        DOCKER_CFG=$(mktemp -d)
+        trap 'rm -rf "$DOCKER_CFG"' EXIT
+        aws ecr get-login-password --region $REGION \
+            | DOCKER_CONFIG=$DOCKER_CFG docker login --username AWS --password-stdin "$REGISTRY"
+        DOCKER_CONFIG=$DOCKER_CFG docker push "$image"
         docker push "$image"
     fi 
 
