@@ -21,14 +21,14 @@ log() { printf '\n==> %s\n' "$*"; }         # declare logging and error messagin
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 # search all vars up instead of relying on shell vars
-aws sts get-caller identity > /dev/null 2>&1 || aws sso login
+aws sts get-caller-identity > /dev/null 2>&1 || aws sso login
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 REGISTRY=$ACCOUNT.dkr.ecr.$REGION.amazonaws.com
 BUCKET=overworld-web-$ACCOUNT
 
 API_ID=$(aws apigatewayv2 get-apis --region $REGION \
     --query "Items[?Name=='$API_NAME'].ApiId | [0]" --output text)
-[[ $API_ID != None && -n $API_ID ]] || die "API '$API_ID' not found"
+[[ $API_ID != None && -n $API_ID ]] || die "API '$API_NAME' not found"
 API_URL=$(aws apigatewayv2 get-api --api-id "$API_ID" --region $REGION \
     --query ApiEndpoint --output text)
 
@@ -52,8 +52,7 @@ deploy_api() {
     else 
         log "Building and pushing $tag"
         docker build --provenance=false -t "$image" .
-        # no docker login: ~/.docker/config.json routes this registry to the ECR credential helper
-        # which fetches fresh token per push
+        # Log in through a throwaway Docker config
         DOCKER_CFG=$(mktemp -d)
         trap 'rm -rf "$DOCKER_CFG"' EXIT
         aws ecr get-login-password --region $REGION \
