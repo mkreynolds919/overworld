@@ -58,7 +58,7 @@ deploy_api() {
 
     log "Pointing Lambda at $tag"
     aws lambda update-function-code --function-name $FUNCTION --region $REGION \
-        --image-uri "$image" > dev/null
+        --image-uri "$image" > /dev/null
     aws lambda wait function-updated-v2 --function-name $FUNCTION --region $REGION
 
     log "Warming up (the first start after a deploy is slow)"
