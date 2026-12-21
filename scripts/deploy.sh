@@ -54,7 +54,6 @@ deploy_api() {
         aws ecr get-login-password --region $REGION \
             | DOCKER_CONFIG=$DOCKER_CFG docker login --username AWS --password-stdin "$REGISTRY"
         DOCKER_CONFIG=$DOCKER_CFG docker push "$image"
-        docker push "$image"
     fi 
 
     log "Pointing Lambda at $tag"
