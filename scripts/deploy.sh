@@ -9,7 +9,12 @@ API_NAME=overworld-api
 ECR_REPO=overworld-api
 TARGET=${1:-all}
 
-export AWS_PROFILE=${AWS_PROFILE:-overworld} AWS_PAGER=""
+export AWS_PROFILE=overworld AWS_PAGER=""
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+if ! aws sts get-caller-identity > /dev/null 2> /tmp/overworld-sts.err; then
+    echo "not logged in ($(head -1 /tmp/overworld-sts.err)), starting SSO login"
+    aws sso login
+fi 
 cd "$(git rev-parse --show-toplevel)"       # go to repo root
 
 log() { printf '\n==> %s\n' "$*"; }         # declare logging and error messaging functions for later
