@@ -47,8 +47,8 @@ deploy_api() {
     else 
         log "Building and pushing $tag"
         docker build --provenance=false -t "$image" .
-        aws ecr get-login-password --region $REGION \
-            | docker login --username AWS --password-stdin "$REGISTRY"
+        # no docker login: ~/.docker/config.json routes this registry to the ECR credential helper
+        # which fetches fresh token per push
         docker push "$image"
     fi 
 
