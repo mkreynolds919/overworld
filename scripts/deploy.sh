@@ -4,8 +4,7 @@
 set -euo pipefail
 
 REGION=us-east-2
-FUNCTION=overworld-api
-API_NAME=overworld-api
+STACK=overworld
 ECR_REPO=overworld-api
 TARGET=${1:-all}
 
@@ -26,16 +25,20 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 REGISTRY=$ACCOUNT.dkr.ecr.$REGION.amazonaws.com
 BUCKET=overworld-web-$ACCOUNT
 
-API_ID=$(aws apigatewayv2 get-apis --region $REGION \
-    --query "Items[?Name=='$API_NAME'].ApiId | [0]" --output text)
-[[ $API_ID != None && -n $API_ID ]] || die "API '$API_NAME' not found"
-API_URL=$(aws apigatewayv2 get-api --api-id "$API_ID" --region $REGION \
-    --query ApiEndpoint --output text)
+stack_output() {
+    aws cloudformation describe-stacks --stack-name $STACK --region $REGION \
+        --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue | [0]" --output text
+}
+
+API_URL=$(stack_output ApiUrl)
+[[ $API_URL != None && -n $API_URL ]] || die "stack '$STACK' has no ApiUrl output"
 
 DIST_ID=$(aws cloudfront list-distributions \
     --query "DistributionList.Items[?contains(Origins.Items[0].DomainName, '$BUCKET.')].Id | [0]" \
     --output text)
 [[ $DIST_ID != None && -n $DIST_ID ]] || die "no CloudFront distribution for $BUCKET"
+CF_DOMAIN=$(aws cloudfront get-distribution --id "$DIST_ID" \
+    --query Distribution.DomainName --output text)
 
 deploy_api() {
     [[ -z $(git status --porcelain) ]] || die "commit first: images are tagged with the commit hash"
@@ -60,10 +63,12 @@ deploy_api() {
         DOCKER_CONFIG=$DOCKER_CFG docker push "$image"
     fi 
 
-    log "Pointing Lambda at $tag"
-    aws lambda update-function-code --function-name $FUNCTION --region $REGION \
-        --image-uri "$image" > /dev/null
-    aws lambda wait function-updated-v2 --function-name $FUNCTION --region $REGION
+  log "Deploying stack '$STACK' with image $tag"
+  sam deploy --template-file infra/template.yaml --stack-name $STACK --region $REGION \
+    --capabilities CAPABILITY_IAM --image-repository "$REGISTRY/$ECR_REPO" \
+    --parameter-overrides "ImageUri=$image" "CorsOrigins=https://$CF_DOMAIN,http://localhost:5173" \
+    --no-fail-on-empty-changeset --no-confirm-changeset
+
 
     log "Warming up (the first start after a deploy is slow)"
     curl -sf --retry 5 --retry-all-errors --retry-delay 3 --max-time 30 \
@@ -84,8 +89,7 @@ deploy_web() {
 
     log "Invalidating CloudFront"
     aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" > /dev/null
-    echo "Site: https://$(aws cloudfront get-distribution --id "$DIST_ID" \
-        --query Distribution.DomainName --output text)"
+    echo "Site: https://$CF_DOMAIN"
 }
 
 case $TARGET in 
