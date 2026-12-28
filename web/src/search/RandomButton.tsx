@@ -11,6 +11,8 @@ interface Props {
 /** "Surprise me": starts a web from a random well-known game. */
 export function RandomButton({ onPick }: Props) {
   const [busy, setBusy] = useState(false);
+  // The dice keeps spinning until a turn ends after the request finishes.
+  const [spinning, setSpinning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
 
@@ -22,6 +24,8 @@ export function RandomButton({ onPick }: Props) {
     const c = new AbortController();
     controller.current = c;
     setBusy(true);
+    // With reduced motion there's no animation to end a turn, so don't start one.
+    setSpinning(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
     setError(null);
     api
       .random(c.signal)
@@ -41,13 +45,24 @@ export function RandomButton({ onPick }: Props) {
     <div className="random">
       <button
         type="button"
-        className={busy ? "random-button is-rolling" : "random-button"}
+        className={busy || spinning ? "random-button is-rolling" : "random-button"}
         onClick={roll}
         aria-busy={busy}
         aria-label="Start from a random game"
         title="Surprise me"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+          onAnimationIteration={() => {
+            if (!busy) setSpinning(false);
+          }}
+        >
           <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
           <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />
           <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none" />

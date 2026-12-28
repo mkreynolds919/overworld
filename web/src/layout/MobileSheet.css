@@ -61,6 +61,11 @@
   overflow: hidden;
 }
 
+/* Below full height, a swipe on the content moves the sheet instead of scrolling. */
+.sheet:not(.is-full) .sheet-body {
+  touch-action: none;
+}
+
 /* Inside the sheet, the side panel becomes ordinary scrolling content. */
 .sheet .panel {
   width: 100%;
