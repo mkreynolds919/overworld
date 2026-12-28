@@ -1,27 +1,59 @@
 .featured {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: min(100%, 980px);
   margin-top: 28px;
   pointer-events: auto; /* the empty state around it ignores the pointer */
 }
 
-.featured-scroller {
+.featured-viewport {
+  align-self: stretch;
+}
+
+/* Small and quiet: there for anyone who wants the row to hold still. */
+.featured-pause {
   display: flex;
-  gap: 18px;
-  padding: 8px 4px 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s;
+}
+
+.featured-pause:hover,
+.featured-pause:focus-visible {
+  opacity: 1;
+  color: var(--text);
+}
+
+.featured-viewport {
+  padding: 8px 0 10px;
+  overflow: hidden;
   cursor: grab;
   user-select: none;
+  /* Sideways swipes are the strip's; up-and-down stays with the page. */
+  touch-action: pan-y;
   /* Fade the games out at both edges. */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 
-.featured-scroller::-webkit-scrollbar {
-  display: none;
+.featured-track {
+  display: flex;
+  gap: 18px;
+  width: max-content;
+  will-change: transform;
 }
 
-.featured-scroller.is-dragging {
+.featured-viewport.is-dragging {
   cursor: grabbing;
 }
 
@@ -39,7 +71,7 @@
   cursor: pointer;
 }
 
-.featured-scroller.is-dragging .featured-game {
+.featured-viewport.is-dragging .featured-game {
   cursor: grabbing;
 }
 
@@ -106,12 +138,18 @@
     margin: 22px -24px 0;
   }
 
-  .featured-scroller {
+  .featured-track {
     gap: 12px;
   }
 
   .featured-game {
     width: 88px;
+  }
+
+  /* A bigger target for fingers, same look. */
+  .featured-pause {
+    width: 40px;
+    height: 40px;
   }
 
   .featured-ring {
