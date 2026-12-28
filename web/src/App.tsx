@@ -113,10 +113,21 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <div className="app-brand">
+        <a
+          className="app-brand"
+          href="/"
+          aria-label="Overworld, back to the start"
+          onClick={(e) => {
+            // A plain click stays in the app (keeping Back working); Ctrl/Cmd-click and
+            // middle-click still open a fresh tab the normal way.
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            history.goHome();
+          }}
+        >
           <Logo />
           <span>Overworld</span>
-        </div>
+        </a>
         <SearchBox onPick={history.goTo} />
         <RandomButton onPick={history.goTo} />
         <div className="header-break" aria-hidden="true" />

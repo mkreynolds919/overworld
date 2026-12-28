@@ -96,6 +96,13 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
     }
   }, [web, types, busy, trail]);
 
+  /** Pruning for a new entry: everything after it is gone from the browser's history. */
+  const dropFutureSnapshots = useCallback(() => {
+    for (const key of [...snapshots.current.keys()]) {
+      if (key >= idx.current || key < idx.current - MAX_SNAPSHOTS) snapshots.current.delete(key);
+    }
+  }, []);
+
   const goTo = useCallback(
     (game: GameSummary) => {
       const { web: w, types: t } = latest.current;
@@ -103,31 +110,42 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
       const search = toSearch({ root: game.id, open: [], focus: game.id, types: [...t] });
 
       if (!w) {
-        // The first web replaces the empty page rather than stacking on top of it.
-        idx.current = 0;
+        // A web started from the welcome page replaces it rather than stacking on top of
+        // it. The entry keeps its number: after going home from the logo there are webs
+        // before it in the browser's history, and their snapshots are filed by number.
         setTrail([crumb]);
-        window.history.replaceState({ idx: 0, trail: [crumb] } satisfies EntryState, "", search);
+        window.history.replaceState({ idx: idx.current, trail: [crumb] } satisfies EntryState, "", search);
       } else {
         saveCurrent();
         const rootName = w.nodes.get(w.root)?.display_name ?? "";
         const base = trail.length > 0 ? trail : [{ id: w.root, name: rootName }];
         const next = [...base.slice(0, idx.current + 1), crumb];
         idx.current += 1;
-        // Entries after this one are gone from the browser's history now; drop their snapshots
-        // and keep memory bounded.
-        for (const key of [...snapshots.current.keys()]) {
-          if (key >= idx.current || key < idx.current - MAX_SNAPSHOTS) snapshots.current.delete(key);
-        }
+        dropFutureSnapshots();
         setTrail(next);
         window.history.pushState({ idx: idx.current, trail: next } satisfies EntryState, "", search);
       }
       onStart(game);
     },
-    [trail, saveCurrent, onStart],
+    [trail, saveCurrent, dropFutureSnapshots, onStart],
   );
+
+  /**
+   * Back to the welcome page, as a new history entry, so the browser's Back button
+   * returns to the web you were on.
+   */
+  const goHome = useCallback(() => {
+    if (!latest.current.web) return; // already there
+    saveCurrent();
+    idx.current += 1;
+    dropFutureSnapshots();
+    setTrail([]);
+    window.history.pushState({ idx: idx.current, trail: [] } satisfies EntryState, "", window.location.pathname);
+    latest.current.onClear();
+  }, [saveCurrent, dropFutureSnapshots]);
 
   const back = useCallback(() => window.history.back(), []);
   const jumpTo = useCallback((level: number) => window.history.go(level - idx.current), []);
 
-  return { trail, goTo, back, jumpTo, canGoBack: trail.length > 1 };
+  return { trail, goTo, goHome, back, jumpTo, canGoBack: trail.length > 1 };
 }
