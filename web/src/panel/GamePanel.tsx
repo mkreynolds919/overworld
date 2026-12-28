@@ -129,21 +129,10 @@ export function GamePanel({ game, backTo, onBack, onPreview, onStartWeb }: Props
               )}
             </section>
           )}
-          <Tags title="Series" items={d.series} tone="series" />
-          <Tags title="Genres & themes" items={[...d.genres, ...d.themes]} tone="content" />
-          {d.versions.length > 1 && (
-            <section className="panel-section">
-              <h3 className="panel-heading">Versions</h3>
-              <ul className="panel-versions">
-                {d.versions.map((v) => (
-                  <li key={v.id}>{v.display_name}</li>
-                ))}
-              </ul>
-            </section>
-          )}
         </>
       )}
 
+      {/* Recommendations come before the reference details: they're what keeps people exploring. */}
       {!backTo && (
         <section className="panel-section panel-recs">
           <h3 className="panel-heading">You might also like</h3>
@@ -179,6 +168,23 @@ export function GamePanel({ game, backTo, onBack, onPreview, onStartWeb }: Props
               </div>
             ))}
         </section>
+      )}
+
+      {d && (
+        <>
+          <Tags title="Series" items={d.series} tone="series" />
+          <Tags title="Genres & themes" items={[...d.genres, ...d.themes]} tone="content" />
+          {d.versions.length > 1 && (
+            <section className="panel-section">
+              <h3 className="panel-heading">Versions</h3>
+              <ul className="panel-versions">
+                {d.versions.map((v) => (
+                  <li key={v.id}>{v.display_name}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
 
       <p className="panel-credit">Game data and cover art from IGDB</p>
