@@ -202,3 +202,9 @@ class Catalog:
         # Pick a random game from the most-rated pool
         top = self.representatives.index[:pool]
         return int(top[rng.randrange(len(top))])
+
+    def sample_ids(self, rng: random.Random, k: int, pool: int = RANDOM_POOL) -> list[int]:
+        # k distinct games from the most-rated pool, in random order
+        top = self.representatives.index[:pool]
+        k = min(k, len(top))
+        return [int(i) for i in rng.sample(list(top), k)]

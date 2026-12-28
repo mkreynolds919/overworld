@@ -74,6 +74,15 @@ def create_app(
         response.headers["Cache-Control"] = "no-store"
         return cat.summary(cat.random_id(rng))
 
+    @app.get("/games/featured", response_model=list[GameSummary])
+    def featured_games(
+        response: Response,
+        limit: int = Query(24, ge=1, le=48),
+        cat: Catalog = Depends(get_catalog),
+    ):
+        response.headers["Cache-Control"] = "no-store"
+        return [cat.summary(i) for i in cat.sample_ids(rng, limit)]
+
     @app.get("/games/{game_id}", response_model=GameDetail)
     def game(game_id: int, cat: Catalog = Depends(get_catalog)):
         require_game(game_id, cat)
