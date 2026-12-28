@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { GameSummary } from "../api/types";
 import { useGameSearch } from "./useGameSearch";
 import "./SearchBox.css";
@@ -11,11 +11,13 @@ export function SearchBox({ onPick }: Props) {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const state = useGameSearch(text);
+  const input = useRef<HTMLInputElement>(null);
 
   const pick = (game: GameSummary) => {
     onPick(game);
     setText("");
     setOpen(false);
+    input.current?.blur(); // focus stayed in the input (see the list below); this drops the phone keyboard
   };
 
   const showPanel = open && state.status !== "idle";
@@ -37,6 +39,7 @@ export function SearchBox({ onPick }: Props) {
           <line x1="16.5" y1="16.5" x2="21" y2="21" />
         </svg>
         <input
+          ref={input}
           type="search"
           value={text}
           placeholder="Search for a game"
@@ -50,7 +53,14 @@ export function SearchBox({ onPick }: Props) {
       </label>
 
       {showPanel && (
-        <ul className="search-panel" aria-live="polite">
+        <ul
+          className="search-panel"
+          aria-live="polite"
+          // Keep focus in the input while a result is pressed. Otherwise the input's blur
+          // closes the list before the click arrives: Safari doesn't focus a tapped button,
+          // so the blur looks like focus leaving the search box entirely.
+          onMouseDown={(e) => e.preventDefault()}
+        >
           {state.status === "loading" && <li className="search-note">Searching…</li>}
           {state.status === "error" && <li className="search-note">{state.message}</li>}
           {state.status === "done" && state.results.length === 0 && (

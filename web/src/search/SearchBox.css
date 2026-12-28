@@ -35,7 +35,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 15px;
+  font-size: 16px; /* under 16px, iOS zooms the page in when the field is focused */
 }
 
 .search-panel {
