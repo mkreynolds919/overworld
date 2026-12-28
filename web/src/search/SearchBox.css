@@ -85,3 +85,18 @@
   font-weight: 600;
   color: var(--muted);
 }
+
+@media (max-width: 767px) {
+  .search-field {
+    padding: 0 14px;
+  }
+
+  .search-field:focus-within {
+    padding: 0 13px;
+  }
+
+  .search-result {
+    min-height: 44px;
+    align-items: center;
+  }
+}

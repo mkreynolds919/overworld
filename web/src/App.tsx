@@ -6,6 +6,9 @@ import { RandomButton } from "./search/RandomButton";
 import { SearchBox } from "./search/SearchBox";
 import { useTheme } from "./theme/useTheme";
 import { useAmbience } from "./audio/useAmbience";
+import { MobileSheet } from "./layout/MobileSheet";
+import type { SheetSnap } from "./layout/sheet";
+import { PHONE_QUERY, useMediaQuery } from "./layout/useMediaQuery";
 import { WebCanvas } from "./web/WebCanvas";
 import type { Point } from "./web/geometry";
 import { useForceLayout } from "./web/useForceLayout";
@@ -35,6 +38,8 @@ export default function App() {
   const [seed, setSeed] = useState<ReadonlyMap<number, Point> | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [preview, setPreview] = useState<GameSummary | null>(null);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const [sheet, setSheet] = useState<SheetSnap>("peek");
 
   const { web, pending, error, start, open, replayWeb, restore } = useWeb(types);
   const positions = useForceLayout(web, seed);
@@ -44,30 +49,36 @@ export default function App() {
     setPreview(null);
   };
 
+  /** A new web (search, link, Back) starts with the phone sheet lowered, so the web shows. */
+  const resetForNewWeb = () => {
+    clearOverlays();
+    setSheet("peek");
+  };
+
   const history = useWebHistory({
     web,
     positions,
     types,
     busy: pending.size > 0,
     onStart: (game) => {
-      clearOverlays();
+      resetForNewWeb();
       setSeed(null);
       start(game);
     },
     onRestore: (snapshot) => {
-      clearOverlays();
+      resetForNewWeb();
       setTypes(snapshot.types);
       setSeed(snapshot.positions);
       restore(snapshot.web);
     },
     onReplay: (loc) => {
-      clearOverlays();
+      resetForNewWeb();
       setTypes(loc.types);
       setSeed(null);
       replayWeb(loc.root, loc.open, loc.focus, loc.types);
     },
     onClear: () => {
-      clearOverlays();
+      resetForNewWeb();
       setSeed(null);
       restore(null);
     },
@@ -107,6 +118,7 @@ export default function App() {
         </div>
         <SearchBox onPick={history.goTo} />
         <RandomButton onPick={history.goTo} />
+        <div className="header-break" aria-hidden="true" />
         <div className="connect-by" role="group" aria-label="Connect games by">
           <span className="connect-label">Connect by</span>
           {ALL_TYPES.map((type) => {
@@ -179,9 +191,13 @@ export default function App() {
               selectedEdge={selectedEdge}
               onOpen={(id) => {
                 clearOverlays();
+                if (sheet === "full") setSheet("half"); // keep some of the web visible
                 open(id);
               }}
-              onSelectEdge={setSelectedEdge}
+              onSelectEdge={(key) => {
+                setSelectedEdge(key);
+                if (key) setSheet("peek"); // make room for the Shares card on phones
+              }}
               edgeCard={
                 edge && (
                   <SharesCard
@@ -245,18 +261,29 @@ export default function App() {
           )}
         </main>
 
-        {focused && (
-          <GamePanel
-            game={preview ?? focused}
-            backTo={preview ? focused.display_name : null}
-            onBack={() => setPreview(null)}
-            onPreview={(game) => {
-              setSelectedEdge(null);
-              setPreview(game);
-            }}
-            onStartWeb={history.goTo}
-          />
-        )}
+        {focused &&
+          (() => {
+            const panel = (
+              <GamePanel
+                game={preview ?? focused}
+                backTo={preview ? focused.display_name : null}
+                onBack={() => setPreview(null)}
+                onPreview={(game) => {
+                  setSelectedEdge(null);
+                  setPreview(game);
+                  if (sheet === "peek") setSheet("half");
+                }}
+                onStartWeb={history.goTo}
+              />
+            );
+            return isPhone ? (
+              <MobileSheet snap={sheet} onSnap={setSheet} label={`About ${(preview ?? focused).display_name}`}>
+                {panel}
+              </MobileSheet>
+            ) : (
+              panel
+            );
+          })()}
       </div>
     </div>
   );

@@ -202,3 +202,27 @@
   position: absolute;
   z-index: 5;
 }
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 767px) {
+  /* Pinch and drag replace the zoom buttons. */
+  .zoom-controls {
+    display: none;
+  }
+
+  /* The Shares card docks above the lowered sheet instead of floating by the edge.
+     !important overrides the position the canvas computes for desktop. */
+  .edge-card {
+    left: 12px !important;
+    right: 12px;
+    top: auto !important;
+    bottom: calc(var(--sheet-peek) + 12px) !important;
+  }
+
+  .edge-card .shares-card {
+    width: auto;
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+}

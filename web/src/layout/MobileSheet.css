@@ -1,0 +1,77 @@
+:root {
+  --sheet-peek: 132px; /* keep in step with PEEK_PX in sheet.ts */
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  height: var(--sheet-peek);
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.18);
+  transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet.is-half {
+  height: 52%;
+}
+
+.sheet.is-full {
+  height: calc(100% - 12px);
+}
+
+.sheet.is-dragging {
+  transition: none;
+}
+
+.sheet-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  height: 28px;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet-handle span {
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet.is-peek .sheet-body {
+  overflow: hidden;
+}
+
+/* Inside the sheet, the side panel becomes ordinary scrolling content. */
+.sheet .panel {
+  width: 100%;
+  height: auto;
+  padding: 0 20px 24px;
+  overflow: visible;
+  border-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}

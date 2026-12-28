@@ -59,3 +59,16 @@
   font-weight: 700;
   color: var(--danger);
 }
+
+/* Phones: just the dice. */
+@media (max-width: 767px) {
+  .random-button {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .random-button span {
+    display: none;
+  }
+}

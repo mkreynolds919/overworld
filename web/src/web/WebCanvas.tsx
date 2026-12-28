@@ -80,7 +80,12 @@ export function WebCanvas({ web, positions, pending, selectedEdge, onOpen, onSel
     const behavior = zoomRef.current;
     if (!svg || !behavior) return;
     const { width, height } = svg.getBoundingClientRect();
-    select(svg).call(behavior.transform, zoomIdentity.translate(width / 2, height / 2));
+    // Phones: start a little zoomed out so a whole first ring of games fits, and a
+    // little higher, since the bottom sheet covers the lower part of the screen.
+    const phone = width < 768;
+    const k = phone ? Math.min(1, Math.max(0.7, width / 520)) : 1;
+    const y = phone ? height * 0.4 : height / 2;
+    select(svg).call(behavior.transform, zoomIdentity.translate(width / 2, y).scale(k));
   }, [web.root]);
 
   const zoomBy = (factor: number) => {

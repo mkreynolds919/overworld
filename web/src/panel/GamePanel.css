@@ -308,3 +308,30 @@
     animation: none;
   }
 }
+
+/* ---------- Phones (inside the bottom sheet) ---------- */
+
+@media (max-width: 767px) {
+  /* The title comes first, so the lowered sheet shows the game's name. */
+  .panel-title {
+    order: -1;
+  }
+
+  .panel-title h2 {
+    font-size: 20px;
+  }
+
+  .panel-hero {
+    height: 240px;
+    margin: 0 -20px;
+  }
+
+  .rec-web,
+  .chip-button {
+    min-height: 44px;
+  }
+
+  .rec-web {
+    width: 44px;
+  }
+}
