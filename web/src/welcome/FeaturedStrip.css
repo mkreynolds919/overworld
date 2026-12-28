@@ -1,0 +1,121 @@
+.featured {
+  width: min(100%, 980px);
+  margin-top: 28px;
+  pointer-events: auto; /* the empty state around it ignores the pointer */
+}
+
+.featured-scroller {
+  display: flex;
+  gap: 18px;
+  padding: 8px 4px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  /* Fade the games out at both edges. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.featured-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.featured-scroller.is-dragging {
+  cursor: grabbing;
+}
+
+.featured-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  width: 104px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.featured-scroller.is-dragging .featured-game {
+  cursor: grabbing;
+}
+
+/* The same look as a node in the web: a cover in a circle with a gradient ring. */
+.featured-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--focus-ring);
+  box-shadow: 0 6px 16px var(--node-shadow);
+  transition: transform 0.2s ease;
+}
+
+.featured-ring img,
+.featured-abbr {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+
+.featured-abbr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .featured-game:hover .featured-ring {
+    transform: scale(1.08);
+  }
+}
+
+.featured-game:focus-visible {
+  outline: none;
+}
+
+.featured-game:focus-visible .featured-ring {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.featured-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  /* Edge to edge on phones, past the empty state's side padding. */
+  .featured {
+    width: calc(100% + 48px);
+    margin: 22px -24px 0;
+  }
+
+  .featured-scroller {
+    gap: 12px;
+  }
+
+  .featured-game {
+    width: 88px;
+  }
+
+  .featured-ring {
+    width: 72px;
+    height: 72px;
+  }
+}

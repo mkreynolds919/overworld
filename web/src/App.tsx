@@ -7,6 +7,7 @@ import { SearchBox } from "./search/SearchBox";
 import { useTheme } from "./theme/useTheme";
 import { useAmbience } from "./audio/useAmbience";
 import { MobileSheet } from "./layout/MobileSheet";
+import { FeaturedStrip } from "./welcome/FeaturedStrip";
 import type { SheetSnap } from "./layout/sheet";
 import { PHONE_QUERY, useMediaQuery } from "./layout/useMediaQuery";
 import { WebCanvas } from "./web/WebCanvas";
@@ -212,7 +213,8 @@ export default function App() {
           ) : (
             <div className="empty-state">
               <p className="empty-title">Explore the overworld of video games</p>
-              <p className="empty-hint">Search for a game you love to start a web, or press Surprise me.</p>
+              <p className="empty-hint">Search for a game you love, or pick one below to start a web.</p>
+              <FeaturedStrip onPick={history.goTo} />
             </div>
           )}
 
