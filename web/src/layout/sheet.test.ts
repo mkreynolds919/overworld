@@ -30,12 +30,22 @@ describe("sheet", () => {
     expect(settleSnap("full", 400, -0.1, h)).toBe("half");
   });
 
-  it("moves one height per flick, from where the drag started", () => {
+  it("moves at least one height per small flick", () => {
     const h = snapHeights(700);
-    expect(settleSnap("full", 650, -1.2, h)).toBe("half");
-    expect(settleSnap("peek", 160, 1.2, h)).toBe("half");
+    expect(settleSnap("full", 680, -0.6, h)).toBe("half");
+    expect(settleSnap("peek", 140, 0.6, h)).toBe("half");
     expect(settleSnap("peek", 140, -1.2, h)).toBe("peek");
     expect(settleSnap("full", 680, 1.2, h)).toBe("full");
+  });
+
+  it("goes straight through half on a long or fast swipe", () => {
+    const h = snapHeights(700);
+    // released fast on the way down from full: projects past half to peek
+    expect(settleSnap("full", 450, -1.5, h)).toBe("peek");
+    // released fast on the way up from peek: projects past half to full
+    expect(settleSnap("peek", 350, 1.5, h)).toBe("full");
+    // dragged slowly almost all the way down: nearest is peek
+    expect(settleSnap("full", 170, -0.1, h)).toBe("peek");
   });
 
   it("lets content scroll at full height unless pulling down from the top", () => {

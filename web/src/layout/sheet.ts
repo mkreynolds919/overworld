@@ -28,10 +28,15 @@ export const FLICK_SPEED = 0.5;
 
 const ORDER: SheetSnap[] = ["peek", "half", "full"];
 
+/** How far ahead (ms) a release's speed is projected when choosing where to settle. */
+export const PROJECT_MS = 300;
+
 /**
- * Where the sheet settles when a drag is let go. A flick moves one height in the
- * direction of the flick, measured from where the drag started; a slow release
- * settles at the nearest height. `velocity` is positive when moving up.
+ * Where the sheet settles when a drag is let go. The release point is carried forward
+ * by the finger's speed and the sheet settles at the height nearest that projected
+ * point, so a long or fast swipe goes straight from full to peek (or back) without
+ * stopping at half. A flick always moves at least one height in its direction from
+ * where the drag started. `velocity` is px per ms, positive when moving up.
  */
 export function settleSnap(
   from: SheetSnap,
@@ -39,9 +44,12 @@ export function settleSnap(
   velocity: number,
   heights: Record<SheetSnap, number>,
 ): SheetSnap {
-  if (Math.abs(velocity) < FLICK_SPEED) return nearestSnap(height, heights);
-  const i = ORDER.indexOf(from) + (velocity > 0 ? 1 : -1);
-  return ORDER[Math.max(0, Math.min(ORDER.length - 1, i))];
+  const target = nearestSnap(height + velocity * PROJECT_MS, heights);
+  if (Math.abs(velocity) < FLICK_SPEED) return target;
+  const start = ORDER.indexOf(from);
+  const end = ORDER.indexOf(target);
+  if (velocity > 0) return ORDER[Math.max(end, Math.min(start + 1, ORDER.length - 1))];
+  return ORDER[Math.min(end, Math.max(start - 1, 0))];
 }
 
 /**
