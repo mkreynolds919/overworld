@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/games";
 import { ApiError } from "../api/http";
 import type { GameSummary } from "../api/types";
+import { lessMotion } from "../motion/motion";
 import "./RandomButton.css";
 
 interface Props {
@@ -25,7 +26,7 @@ export function RandomButton({ onPick }: Props) {
     controller.current = c;
     setBusy(true);
     // With reduced motion there's no animation to end a turn, so don't start one.
-    setSpinning(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    setSpinning(!lessMotion());
     setError(null);
     api
       .random(c.signal)

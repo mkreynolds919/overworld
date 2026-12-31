@@ -8,6 +8,8 @@ import { useTheme } from "./theme/useTheme";
 import { useAmbience } from "./audio/useAmbience";
 import { MobileSheet } from "./layout/MobileSheet";
 import { FeaturedStrip } from "./welcome/FeaturedStrip";
+import { AboutDialog } from "./about/AboutDialog";
+import { useAboutRoute } from "./about/useAboutRoute";
 import type { SheetSnap } from "./layout/sheet";
 import { PHONE_QUERY, useMediaQuery } from "./layout/useMediaQuery";
 import { WebCanvas } from "./web/WebCanvas";
@@ -40,6 +42,7 @@ export default function App() {
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [preview, setPreview] = useState<GameSummary | null>(null);
   const isPhone = useMediaQuery(PHONE_QUERY);
+  const { aboutOpen, openAbout, closeAbout } = useAboutRoute();
   const [sheet, setSheet] = useState<SheetSnap>("peek");
 
   const { web, pending, error, start, open, replayWeb, restore } = useWeb(types);
@@ -226,6 +229,9 @@ export default function App() {
               <p className="empty-title">Explore the overworld of video games</p>
               <p className="empty-hint">Search for a game you love, or pick one below to start a web.</p>
               <FeaturedStrip onPick={history.goTo} />
+              <button type="button" className="empty-about" onClick={openAbout}>
+                About Overworld
+              </button>
             </div>
           )}
 
@@ -287,6 +293,7 @@ export default function App() {
                   if (sheet === "peek") setSheet("half");
                 }}
                 onStartWeb={history.goTo}
+                onAbout={openAbout}
               />
             );
             return isPhone ? (
@@ -298,6 +305,7 @@ export default function App() {
             );
           })()}
       </div>
+      <AboutDialog open={aboutOpen} onClose={closeAbout} />
     </div>
   );
 }

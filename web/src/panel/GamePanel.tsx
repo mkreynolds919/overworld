@@ -13,6 +13,7 @@ interface Props {
   onBack: () => void;
   onPreview: (game: GameSummary) => void;
   onStartWeb: (game: GameSummary) => void;
+  onAbout: () => void;
 }
 
 interface Suggestion extends Recommendation {
@@ -66,7 +67,7 @@ function Tags({ title, items, tone }: { title: string; items: string[]; tone: st
   );
 }
 
-export function GamePanel({ game, backTo, onBack, onPreview, onStartWeb }: Props) {
+export function GamePanel({ game, backTo, onBack, onPreview, onStartWeb, onAbout }: Props) {
   const detail = useRequest(`game:${game.id}`, (signal) => api.game(game.id, signal));
   const suggestions = useRequest(backTo ? null : `recs:${game.id}`, (signal) => loadSuggestions(game.id, signal));
   const [expandedSummary, setExpandedSummary] = useState<number | null>(null);
@@ -187,7 +188,13 @@ export function GamePanel({ game, backTo, onBack, onPreview, onStartWeb }: Props
         </>
       )}
 
-      <p className="panel-credit">Game data and cover art from IGDB</p>
+      <p className="panel-credit">
+        Game data and cover art from IGDB
+        <span aria-hidden="true"> · </span>
+        <button type="button" className="panel-about" onClick={onAbout}>
+          About
+        </button>
+      </p>
     </aside>
   );
 }

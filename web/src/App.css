@@ -263,6 +263,25 @@
   color: var(--accent);
 }
 
+.empty-about {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto; /* the empty state around it ignores the pointer */
+}
+
+.empty-about:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
 /* The line break between the header's two rows on phones; nothing on desktop. */
 .header-break {
   display: none;

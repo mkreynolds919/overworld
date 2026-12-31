@@ -131,3 +131,14 @@ input {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
+
+/* The About page's "Reduce motion" setting: the same effect as the device setting,
+   applied site-wide (data-motion is set on <html> by index.html and motion.ts). */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

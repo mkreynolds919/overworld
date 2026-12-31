@@ -4,6 +4,7 @@ import { coverAt } from "../api/covers";
 import type { GameSummary } from "../api/types";
 import { useRequest } from "../data/useRequest";
 import { abbreviate } from "../web/geometry";
+import { lessMotion } from "../motion/motion";
 import { MARQUEE_SPEED, clampSpeed, relaxVelocity, wrapPosition } from "./marquee";
 import "./FeaturedStrip.css";
 
@@ -130,7 +131,7 @@ function useMarquee(
   paused: boolean,
 ) {
   const pos = useRef(0);
-  const velocity = useRef(paused ? 0 : MARQUEE_SPEED); // paused on arrival: start still
+  const velocity = useRef(paused || lessMotion() ? 0 : MARQUEE_SPEED); // paused or less motion on arrival: start still
   const drag = useRef<Drag | null>(null);
   // When the last drag ended: a click right after one is the drag's own, not a tap.
   const dragEndedAt = useRef(-Infinity);
@@ -145,7 +146,6 @@ function useMarquee(
     const viewport = viewportRef.current;
     const track = trackRef.current;
     if (!viewport || !track || count === 0) return;
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     // One copy's width, gap included: where the second copy's first game starts.
     const measure = () => {
@@ -163,9 +163,9 @@ function useMarquee(
       last = t;
       if (!drag.current) {
         // Cruise, except when paused, for keyboard users tabbing through it (they get a
-        // still row) and for people who asked their system for less motion. Throws still
+        // still row) and for people who asked for less motion (site setting or device). Throws still
         // work in all three; the strip just glides to a stop afterwards.
-        const still = pausedRef.current || reduceMotion || !!viewport.querySelector(":focus-visible");
+        const still = pausedRef.current || lessMotion() || !!viewport.querySelector(":focus-visible");
         velocity.current = relaxVelocity(velocity.current, still ? 0 : MARQUEE_SPEED, dt);
         pos.current = wrapPosition(pos.current + velocity.current * dt, loop.current);
       }

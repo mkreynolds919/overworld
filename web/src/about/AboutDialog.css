@@ -1,0 +1,210 @@
+.about {
+  width: min(600px, calc(100% - 32px));
+  max-height: min(85vh, 860px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+.about[open] {
+  animation: about-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.about::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+@keyframes about-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.about-body {
+  padding: 22px 28px 28px;
+}
+
+.about-header {
+  position: sticky;
+  top: -22px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -22px -28px 6px;
+  padding: 18px 20px 10px 28px;
+  background: var(--surface);
+}
+
+.about-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.about-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.about-close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.about-lead {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.about section {
+  margin-top: 22px;
+}
+
+.about h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.about p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.about a {
+  color: var(--link);
+  font-weight: 700;
+}
+
+.about-note {
+  color: var(--muted);
+  font-size: 13px !important;
+}
+
+/* The reduce-motion switch: a label row with the checkbox drawn as a pill. */
+.about-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.about-toggle span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.about-toggle strong {
+  font-size: 15px;
+}
+
+.about-toggle small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.about-toggle input {
+  flex-shrink: 0;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--line);
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.about-toggle input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+
+.about-toggle input:checked {
+  background: var(--link);
+}
+
+.about-toggle input:checked::after {
+  transform: translateX(18px);
+}
+
+.about-toggle input:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* Phones: a sheet from the bottom, like the game card. */
+@media (max-width: 767px) {
+  .about {
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+  }
+
+  .about[open] {
+    animation: about-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .about-body {
+    padding: 20px 20px 32px;
+  }
+
+  .about-header {
+    top: -20px;
+    margin: -20px -20px 6px;
+    padding: 16px 12px 10px 20px;
+  }
+
+  .about-lead {
+    font-size: 16px;
+  }
+}
+
+@keyframes about-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about[open] {
+    animation: none;
+  }
+}

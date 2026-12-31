@@ -17,6 +17,10 @@
           theme = saved === "light" || saved === "dark" ? saved : dark ? "dark" : "light";
         } catch (e) {}
         document.documentElement.dataset.theme = theme;
+        try {
+          // The About page's "Reduce motion" setting, applied before first paint too.
+          if (localStorage.getItem("overworld-motion") === "reduce") document.documentElement.dataset.motion = "reduce";
+        } catch (e) {}
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">

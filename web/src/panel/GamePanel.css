@@ -312,6 +312,19 @@
   color: var(--muted);
 }
 
+.panel-about {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel-about:hover {
+  text-decoration: underline;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel-hero-image {
     animation: none;

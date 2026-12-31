@@ -51,6 +51,10 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
   const [trail, setTrail] = useState<Crumb[]>(() => readEntry().trail);
   const idx = useRef(readEntry().idx);
   const snapshots = useRef(new Map<number, Snapshot>());
+  // The query string the web on screen matches. A Back or Forward that lands on the same
+  // entry number and query only changed the hash (the About page opening or closing),
+  // so the web stays as it is.
+  const shownSearch = useRef(window.location.search);
 
   // Latest values and callbacks, readable from event handlers without re-subscribing.
   const latest = useRef({ web, positions, types, onRestore, onReplay, onClear });
@@ -67,6 +71,7 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
   useEffect(() => {
     const arrive = () => {
       const { onRestore: restore, onReplay: replay, onClear: clear } = latest.current;
+      shownSearch.current = window.location.search;
       const loc = fromSearch(window.location.search);
       if (!loc) return clear();
       const saved = snapshots.current.get(idx.current);
@@ -76,8 +81,9 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
 
     arrive();
     const onPop = () => {
-      saveCurrent();
       const entry = readEntry();
+      if (entry.idx === idx.current && window.location.search === shownSearch.current) return;
+      saveCurrent();
       idx.current = entry.idx;
       setTrail(entry.trail);
       arrive();
@@ -92,7 +98,9 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
     if (!web || busy) return;
     const search = toSearch({ root: web.root, open: [...web.expanded], focus: web.focus, types: [...types] });
     if (search !== window.location.search) {
-      window.history.replaceState({ idx: idx.current, trail } satisfies EntryState, "", search);
+      // Keep a hash (#about) if there is one.
+      window.history.replaceState({ idx: idx.current, trail } satisfies EntryState, "", search + window.location.hash);
+      shownSearch.current = search;
     }
   }, [web, types, busy, trail]);
 
@@ -115,6 +123,7 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
         // before it in the browser's history, and their snapshots are filed by number.
         setTrail([crumb]);
         window.history.replaceState({ idx: idx.current, trail: [crumb] } satisfies EntryState, "", search);
+        shownSearch.current = search;
       } else {
         saveCurrent();
         const rootName = w.nodes.get(w.root)?.display_name ?? "";
@@ -124,6 +133,7 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
         dropFutureSnapshots();
         setTrail(next);
         window.history.pushState({ idx: idx.current, trail: next } satisfies EntryState, "", search);
+        shownSearch.current = search;
       }
       onStart(game);
     },
@@ -141,6 +151,7 @@ export function useWebHistory({ web, positions, types, busy, onStart, onRestore,
     dropFutureSnapshots();
     setTrail([]);
     window.history.pushState({ idx: idx.current, trail: [] } satisfies EntryState, "", window.location.pathname);
+    shownSearch.current = "";
     latest.current.onClear();
   }, [saveCurrent, dropFutureSnapshots]);
 
