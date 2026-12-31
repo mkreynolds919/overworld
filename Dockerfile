@@ -26,4 +26,5 @@ COPY data/processed/ ./data/processed/
 
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
+COPY logging.json ./
 CMD ["uvicorn", "overworld.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
